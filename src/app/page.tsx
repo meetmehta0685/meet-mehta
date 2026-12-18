@@ -25,7 +25,7 @@ export default function Home() {
           <h2 id="exp-h">Experience</h2>
           <div className="record">
             <article>
-              <header><h3>Appendo</h3><p>Full-stack developer intern<br />May to July 2026, Vadodara</p></header>
+              <header><h3>Appendo Consulting and Services</h3><p>Full-stack developer intern<br />May to July 2026, Vadodara</p></header>
               <div>
                 <p>I built a placement portal for the college SVIT with Hono, Supabase and Prisma. It has student dashboards, a calendar of placement drives and analytics.</p>
                 <p>I turned product prototypes into phone and desktop screens for placement management and mock interviews, and refined shared, accessible interface patterns with product and engineering.</p>
