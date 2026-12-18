@@ -10,7 +10,7 @@ export const person = {
     { name: 'SDE résumé', href: '/Meet_Mehta_SDE.pdf' },
   ],
   /* The opening portrait: a cut-out with a transparent background, in public/. */
-  photo: { src: '/meet.webp', width: 704, height: 784 },
+  photo: { src: '/meet.webp', width: 766, height: 782 },
 };
 
 /* One plate in the 3D stack, top to bottom. `fault` makes it breakable: the plate drops out,
