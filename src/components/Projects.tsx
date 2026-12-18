@@ -3,8 +3,15 @@
 import { useRef, useState, type FocusEvent, type PointerEvent } from 'react';
 import type { Project } from '@/data/site';
 
+function Picture({ project: p, lazy }: { project: Project; lazy?: boolean }) {
+  return p.shot
+    ? <img src={p.shot.src} alt="" width={1256} height={785} loading={lazy ? 'lazy' : undefined} fetchPriority="low" decoding="async" />
+    : <div className="peek__face">{p.face?.map((l, i) => (i ? <code key={l}>{l}</code> : <b key={l}>{l}</b>))}</div>;
+}
+
 /* A plain list. With a mouse, the hovered project's picture floats beside the pointer; with a keyboard it
-   sits beside the focused row. It repeats what the row says, so it is hidden from assistive tech. */
+   sits beside the focused row. Touch screens cannot hover, so there each row carries its picture, which
+   swings up in 3D as it scrolls into view (see .row__pic). The picture repeats what the row says, so it is hidden from assistive tech. */
 export function Projects({ projects }: { projects: Project[] }) {
   const peek = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState<string | null>(null);
@@ -45,15 +52,14 @@ export function Projects({ projects }: { projects: Project[] }) {
               <span>{p.stack.slice(0, 3).join(', ')}</span>
               <a href={p.live ?? p.code} aria-label={`${p.live ? 'Live site' : 'Code'} for ${p.name}`}>{p.live ? 'Live site' : 'Code'}</a>
             </p>
+            <div className="row__pic" data-tint={p.slug} aria-hidden="true"><Picture project={p} lazy /></div>
           </li>
         ))}
       </ul>
       <div className="peek" ref={peek} data-on={shown ? '' : undefined} aria-hidden="true">
         {projects.map((p) => (
           <div key={p.slug} className="peek__view" data-tint={p.slug} data-on={shown === p.slug ? '' : undefined}>
-            {p.shot
-              ? <img src={p.shot.src} alt="" width={1256} height={785} fetchPriority="low" decoding="async" />
-              : <div className="peek__face">{p.face?.map((l, i) => (i ? <code key={l}>{l}</code> : <b key={l}>{l}</b>))}</div>}
+            <Picture project={p} />
           </div>
         ))}
       </div>

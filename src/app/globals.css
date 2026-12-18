@@ -18,7 +18,7 @@
 [data-tint="go-reverse-proxy"] { --hi: #d9d6c9; --lo: #928e7c; }
 [data-tint="ieltsprep-ai"] { --hi: #cad8ce; --lo: #809587; }
 [data-tint="aurum-qms"] { --hi: #e0d1d3; --lo: #9b888c; }
-.peek__view, .stage__set, .next {
+.peek__view, .row__pic, .stage__set, .next {
   background: radial-gradient(90% 110% at 60% 10%, light-dark(var(--hi), color-mix(in oklab, var(--hi) 62%, #191917)), light-dark(var(--lo), color-mix(in oklab, var(--lo) 52%, #191917)));
 }
 
@@ -111,10 +111,24 @@ button, input { font: inherit; color: inherit; }
 .peek[data-on] { opacity: 1; scale: 1; }
 .peek__view { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity 160ms; }
 .peek__view[data-on] { opacity: 1; }
-.peek__view img, .peek__face { width: 100%; max-width: none; margin: 8% 0 0 9%; border-radius: 10px 0 0; box-shadow: 0 10px 28px #0d101259; }
+.peek__view img, .row__pic img, .peek__face { width: 100%; max-width: none; margin: 8% 0 0 9%; border-radius: 10px 0 0; box-shadow: 0 10px 28px #0d101259; }
 .peek__face { height: 100%; padding: 18px 20px; background: var(--plate); color: var(--paper); display: flex; flex-direction: column; gap: 8px; }
 .peek__face b { font-size: 17px; line-height: 1.3; }
 .peek__face code { font: 500 13px/1.4 var(--mono), monospace; white-space: nowrap; }
+
+/* touch screens cannot hover, so the picture sits in the row and swings up from lying flat as it scrolls in */
+.row__pic { display: none; }
+@media (hover: none), (pointer: coarse) {
+  .peek { display: none; }
+  .row__pic { display: block; grid-column: 2; width: 100%; max-width: 440px; aspect-ratio: 16 / 9; margin-top: 12px; border-radius: var(--r); overflow: hidden; pointer-events: none; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .row__pic { view-timeline: --pic; }
+      .row__pic > * { transform-origin: 50% 60%; animation: swing linear both; animation-timeline: --pic; animation-range: entry 30% cover 55%; }
+    }
+  }
+}
+@keyframes swing { from { transform: perspective(900px) translateY(8%) rotateX(52deg) rotateZ(-24deg) scale(.86); } }
 
 /* about */
 .about { display: grid; grid-template-columns: 6fr 5fr; gap: 22px 64px; padding-top: 80px; }
@@ -206,6 +220,11 @@ button, input { font: inherit; color: inherit; }
   .row { grid-template-columns: 180px minmax(0, 1fr); }
   .row__foot { grid-column: 2; }
   .work, .limits[data-shot] { grid-template-columns: minmax(0, 1fr); }
+  /* the 3D stack comes before the facts, so it shows without much scrolling */
+  .work { row-gap: 0; }
+  .work__text { display: contents; }
+  .stage { margin-top: 28px; }
+  .facts { order: 1; margin-top: 20px; }
 }
 @media (max-width: 639px) {
   .bar nav a:nth-child(n + 2) { display: none; }
@@ -229,6 +248,7 @@ button, input { font: inherit; color: inherit; }
   .about { grid-template-columns: minmax(0, 1fr); }
   .row { grid-template-columns: minmax(0, 1fr); }
   .row__foot { grid-column: 1; }
+  .row__pic { grid-column: 1; order: -1; max-width: none; margin: 0 0 12px; }
   .record article, .record .skills, .built dl { grid-template-columns: minmax(0, 1fr); }
   .built dl { gap: 20px; }
   .close { margin-top: 48px; }

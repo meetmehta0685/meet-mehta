@@ -86,7 +86,7 @@ Only floating things cast a shadow: search, the résumé menu and the project pr
 ### Greeting
 Morning, Afternoon or Evening and a sun or moon, from the time in India.
 ### Project list and preview
-Hovering a row dims the others and floats its picture beside the pointer. Keyboard focus shows it beside the row. Touch screens get the list alone.
+Hovering a row dims the others and floats its picture beside the pointer. Keyboard focus shows it beside the row. Touch screens cannot hover, so each row carries its picture, which swings up in 3D as it scrolls into view. With reduced motion it stays still.
 ### About me
 A serif opening line beside three short paragraphs, text only.
 ### Résumé menu
