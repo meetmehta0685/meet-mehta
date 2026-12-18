@@ -20,12 +20,15 @@ Meet's projects plan for failure: ClipSync rebuilds images from lost chunks, the
 - Content lives in `src/data/site.ts`.
 - Wording may be rewritten; facts may not change.
 - The site shows six main projects. The "More work" section was removed at the owner's request; smaller projects live on GitHub.
+- The home page stays short: opening, all six projects, experience and contact in about four screens on desktop. 3D belongs to the project pages.
+- Light and dark themes follow the system until the visitor picks one.
 - Demos run in the browser and must be labelled as simulations.
 
 ## Evidence on Hand
 - Résumé: `public/Meet-Mehta-Resume.pdf`. Project screenshots: `public/shots/`.
 - Internship: Appendo, May to July 2026. Adani University, B.Tech CSE (AI and ML), 2023 to 2027.
-- No portrait, testimonials, user counts or production metrics. Do not invent any.
+- Portrait: `public/meet.webp`, a cut-out.
+- No testimonials, user counts or production metrics. Do not invent any.
 
 ## Product Principles
 1. Role, proof and résumé are reachable in the first screen.

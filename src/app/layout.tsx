@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Hanken_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { SearchDock } from '@/components/SearchDock';
 import './globals.css';
 
 const hanken = Hanken_Grotesk({ subsets: ['latin'], display: 'swap' });
@@ -18,8 +19,16 @@ export const metadata: Metadata = {
   icons: { icon: '/favicon.svg' },
 };
 
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#a3abaf' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', colorScheme: 'light dark' };
+
+/* Runs before first paint, so a saved theme or project view never flashes the other one. */
+const restore = `try{var d=document.documentElement.dataset,t=localStorage.getItem('theme'),v=localStorage.getItem('view');if(t==='light'||t==='dark')d.theme=t;if(v==='list')d.view=v}catch(e){}`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="en"><body className={hanken.className}>{children}</body></html>;
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: restore }} /></head>
+      <body className={hanken.className}>{children}<SearchDock /></body>
+    </html>
+  );
 }

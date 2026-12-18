@@ -1,36 +1,44 @@
 ---
 name: Meet Mehta portfolio
-description: Each project is a machine taken apart in a steel-grey studio.
+description: A compact steel-grey portfolio whose systems can be broken and repair themselves.
 colors:
   ink: "#0d1012"
   plate: "#14181a"
-  plate-raised: "#22282b"
   paper: "#f1f3f4"
-  plate-muted: "#b3bcc1"
-  steel: "#a3abaf"
-  steel-light: "#c3cace"
   fault: "#ff5a36"
+  ground-light: "#d0d6d9"
+  surface-light: "#dfe4e6"
+  muted-light: "#414a4f"
+  ground-dark: "#111517"
+  surface-dark: "#1b2124"
+  raised-dark: "#2a3135"
+  muted-dark: "#a9b3b8"
 typography:
   display:
     fontFamily: "Hanken Grotesk, sans-serif"
-    fontSize: "clamp(88px, 12.4vw, 216px)"
+    fontSize: "clamp(52px, 7.4vw, 96px)"
     fontWeight: 800
-    lineHeight: 0.82
+    lineHeight: 0.92
     letterSpacing: "-0.04em"
   headline:
     fontFamily: "Hanken Grotesk, sans-serif"
-    fontSize: "clamp(48px, 7vw, 120px)"
+    fontSize: "clamp(30px, 3.2vw, 40px)"
     fontWeight: 800
-    lineHeight: 0.95
-    letterSpacing: "-0.04em"
+    lineHeight: 1
+    letterSpacing: "-0.03em"
+  title:
+    fontFamily: "Hanken Grotesk, sans-serif"
+    fontSize: "21px"
+    fontWeight: 800
+    lineHeight: 1.15
   lead:
     fontFamily: "Hanken Grotesk, sans-serif"
-    fontSize: "22px"
+    fontSize: "21px"
     fontWeight: 500
     lineHeight: 1.4
   body:
     fontFamily: "Hanken Grotesk, sans-serif"
-    fontSize: "18px"
+    fontSize: "17px"
     fontWeight: 400
     lineHeight: 1.5
 rounded:
@@ -38,12 +46,10 @@ rounded:
 components:
   button-primary:
     backgroundColor: "{colors.ink}"
-    textColor: "{colors.paper}"
+    textColor: "{colors.ground-light}"
     rounded: "{rounded.plate}"
-    padding: "0 22px"
-    height: "52px"
-  button-primary-hover:
-    backgroundColor: "{colors.plate-raised}"
+    padding: "0 20px"
+    height: "46px"
   button-broken:
     backgroundColor: "{colors.fault}"
     textColor: "{colors.ink}"
@@ -54,60 +60,49 @@ components:
 ## Overview
 **Creative North Star: "Taken apart"**
 
-Each project is a stack of near-black plates on steel posts, lit by one key light in a grey studio. Visitors break a plate and a replacement slides in. The name and the projects lead; the 3D shows how a project works and is never scenery.
+Meet's systems plan for failure, so the site lets visitors break things and watch them recover. The home page is short and quick to scan. The 3D machines live on the project pages.
 
 **Key Characteristics:**
-- One persistent 3D stage on the home page. Scrolling swaps the machine on it.
-- Real screenshots on the top plate, real recovery behaviour in every fault.
-- Large Hanken Grotesk at 800, few other devices.
+- One 1120px column. The whole home page is about four desktop screens.
+- A breakable network in the opening, a breakable 3D stack on each project page.
+- Real screenshots, real recovery behaviour.
 
 ## Colors
-Steel grounds, near-black plates, one red.
+Steel grounds, near-black plates, one red. Tokens use `light-dark()`; the system decides the theme until the visitor does.
 
-### Primary
-- **Ink** (#0d1012): text on steel, primary buttons.
-- **Plate** (#14181a): 3D plates and dark sections.
+- **Ground**, **Surface**, **Raised**: the page, panels, and controls that sit on panels.
+- **Plate** (#14181a): 3D plates, servers and text previews.
+- **Project tints**: grey, blue, violet, sand, green and rose behind each project's picture, stage and "Next project" link. Nowhere else.
 
-### Secondary
-- **Fault** (#ff5a36): a broken plate, its button and blocked signals.
-
-### Neutral
-- **Steel** (#a3abaf), **Steel Light** (#c3cace): grounds. Each project tints the studio slightly: grey, blue, violet, sand, green or rose.
-- **Paper** (#f1f3f4) and **Plate Muted** (#b3bcc1): text on plates.
-
-**The Fault Rule.** Red means something is broken right now. It is never decoration, a link or a brand accent.
+**The Fault Rule.** Red (#ff5a36) means something is broken right now. It is never decoration, a link or a brand accent. The site icon is the one exception.
 
 ## Typography
-**Display and Body Font:** Hanken Grotesk, self-hosted by `next/font`.
-
-### Hierarchy
-- **Display** (800, 0.82): the name only.
-- **Headline** (800, 0.95): section and project names.
-- **Lead** (500, 22px) and **Body** (400, 18px, 17px on phones): short sentences, up to about 46ch beside the stage.
+Hanken Grotesk throughout, self-hosted by `next/font`. Display is for the name only. Monospace is for code and test output only.
 
 ## Layout
-Edge margin is `clamp(20px, 3.9vw, 72px)`. Section padding is `clamp(88px, 10vw, 168px)`. Text and detail pairs use a 5 to 7 column split. Below 900px the stage holds the top half and the text becomes a plate below it.
+Column is `min(1120px, 100% - 40px)`. Sections are 64 to 80px apart. Projects sit three to a row, two below 960px. On phones each is a row with a small square picture. Experience is a 4 to 8 column record with hairlines.
 
 ## Elevation & Depth
-Depth belongs to the 3D stage, where plates cast real shadows. The page itself uses no box shadows; sections separate by ground colour.
-
-## Shapes
-Plates, buttons and images share a 14px radius. Section edges are square.
+Panels separate by ground colour, without shadows. Only the search bar and the pictures inside project cards cast one.
 
 ## Components
-### Buttons
-Solid ink or a 2px ink outline, 52px tall. They move down 2px when pressed. Focus is a 3px outline in the current colour.
-### Breaker
-One button per fault, a live status sentence (Running, Broken, Recovered), the label "A simulation, sped up", and "Put it back".
+### Network
+Ten servers as buttons over a canvas of moving requests. A broken server turns red, drops and tilts, traffic reroutes, and it returns after 4.5 seconds. Requests wait when no route is left. Always labelled "A simulation". Reduced motion removes the moving requests and keeps the rest.
 ### Portrait
-A cut-out pinned in the opening. The words fade first, then the portrait drifts inward and dissolves while the first machine rises. Reduced motion keeps only the fade.
-### Stage
-Decorative to assistive tech; the same layers exist as a list, which becomes visible when 3D is unavailable. Reduced motion jumps between states.
+A cut-out that stands behind the network panel, whose top edge crops it.
+### Project cards
+One markup for both views; `data-view` on `<html>` picks gallery or list.
+### Search
+Fixed at the bottom, opened with `/`. On phones it is a round button in the corner until tapped.
+### Breaker and Stage
+One button per fault, a live status sentence (Running, Broken, Recovered), the label "A simulation, sped up", and "Put it back". The layers also exist as a list, which becomes visible when 3D is unavailable.
 
 ## Do's and Don'ts
 ### Do:
 - **Do** describe only recoveries the real project performs.
-- **Do** keep the simulation label beside every breaker.
+- **Do** keep the simulation label beside every breakable thing.
+- **Do** check both themes.
 ### Don't:
+- **Don't** give a project its own full screen on the home page.
 - **Don't** use #ff5a36 for anything that is not broken.
 - **Don't** put an intro, loader or click in front of the work.

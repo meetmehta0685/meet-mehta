@@ -28,7 +28,7 @@ export default async function Work({ params }: Props) {
     <>
       <Header base="/" />
       <main id="main">
-        <section className="work" data-tint={p.slug} aria-labelledby="work-h">
+        <section className="wrap work" aria-labelledby="work-h">
           <div className="work__text">
             <h1 id="work-h">{p.name}</h1>
             <p className="work__lead">{p.lead}</p>
@@ -38,27 +38,24 @@ export default async function Work({ params }: Props) {
             </p>
             <dl className="facts">{p.facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>
           </div>
-          <Stage projects={[p]} single />
+          <Stage project={p} />
         </section>
 
-        <section className="dark built" aria-labelledby="built-h">
+        <section className="wrap built" aria-labelledby="built-h">
           <h2 id="built-h">What it does</h2>
           <dl>{p.built.map((b) => <div key={b.title}><dt>{b.title}</dt><dd>{b.text}</dd></div>)}</dl>
           <p className="built__stack"><b>Built with</b> {p.stack.join(', ')}</p>
         </section>
 
-        {p.shot && (
-          <section className="shot" aria-label={`${p.name} screenshot`}>
-            <img src={p.shot.src} alt={p.shot.alt} width={1256} height={785} loading="lazy" decoding="async" />
-          </section>
-        )}
-
-        <section className="limits" aria-labelledby="limits-h">
-          <h2 id="limits-h">Known limits</h2>
-          <ul>{p.limits.map((l) => <li key={l}>{l}</li>)}</ul>
+        <section className="wrap limits" data-shot={p.shot ? '' : undefined} aria-labelledby="limits-h">
+          <div>
+            <h2 id="limits-h">Known limits</h2>
+            <ul>{p.limits.map((l) => <li key={l}>{l}</li>)}</ul>
+          </div>
+          {p.shot && <img src={p.shot.src} alt={p.shot.alt} width={1256} height={785} loading="lazy" decoding="async" />}
         </section>
 
-        <a className="next" href={`/work/${next.slug}/`}><span>Next project</span><b>{next.name}</b><span>{next.card}</span></a>
+        <div className="wrap"><a className="next" data-tint={next.slug} href={`/work/${next.slug}/`}><span>Next project</span><b>{next.name}</b><span>{next.card}</span></a></div>
       </main>
       <Footer />
     </>
