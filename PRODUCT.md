@@ -20,7 +20,7 @@ Meet's projects plan for failure: ClipSync rebuilds images from lost chunks, the
 - Content lives in `src/data/site.ts`.
 - Wording may be rewritten; facts may not change.
 - The site shows six main projects. The "More work" section was removed at the owner's request; smaller projects live on GitHub.
-- The home page stays short: opening, a list of all six projects, experience and contact in about three screens on desktop. No project gallery and no game, at the owner's request. 3D belongs to the project pages.
+- The home page stays short: opening, a list of all six projects, a short About me, experience and contact in about three screens on desktop. No project gallery and no game, at the owner's request. 3D belongs to the project pages.
 - Dark until the visitor picks light.
 - Demos run in the browser and must be labelled as simulations.
 

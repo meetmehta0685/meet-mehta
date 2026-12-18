@@ -12,6 +12,7 @@ export function Header({ base = '' }: { base?: string }) {
       <a className="bar__name" aria-label="Meet Mehta, home" href={base || '#main'}><span aria-hidden="true">MM<i /></span></a>
       <nav aria-label="Main">
         <a href={`${base}#projects`}>Projects</a>
+        <a href={`${base}#about`}>About</a>
         <a href={`${base}#experience`}>Experience</a>
         <button type="button" popoverTarget="resumes">Résumé</button>
       </nav>

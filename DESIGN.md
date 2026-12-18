@@ -87,6 +87,8 @@ Only floating things cast a shadow: search, the résumé menu and the project pr
 Morning, Afternoon or Evening and a sun or moon, from the time in India.
 ### Project list and preview
 Hovering a row dims the others and floats its picture beside the pointer. Keyboard focus shows it beside the row. Touch screens get the list alone.
+### About me
+A serif opening line beside three short paragraphs, text only.
 ### Résumé menu
 A native popover with the full-stack and SDE PDFs.
 ### Search
