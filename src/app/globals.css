@@ -15,7 +15,7 @@
 [data-theme="light"] { color-scheme: light; }
 [data-tint="clipsync"] { --hi: #c6d5e2; --lo: #7a8fa3; }
 [data-tint="preproom"] { --hi: #d5d1e0; --lo: #8c879e; }
-[data-tint="go-reverse-proxy"] { --hi: #d9d6c9; --lo: #928e7c; }
+[data-tint="resqroute"] { --hi: #d9d6c9; --lo: #928e7c; }
 [data-tint="ieltsprep-ai"] { --hi: #cad8ce; --lo: #809587; }
 [data-tint="aurum-qms"] { --hi: #e0d1d3; --lo: #9b888c; }
 .peek__view, .row__pic, .stage__set, .next {
