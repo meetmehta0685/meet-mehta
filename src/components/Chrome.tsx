@@ -9,12 +9,15 @@ export function Header({ base = '' }: { base?: string }) {
   return (
     <header className="bar wrap">
       <a className="skip" href="#main">Skip to content</a>
-      <a className="bar__name" href={base || '#main'}><img src="/favicon.svg" width={26} height={26} alt="" />Meet Mehta</a>
+      <a className="bar__name" aria-label="Meet Mehta, home" href={base || '#main'}><span aria-hidden="true">MM<i /></span></a>
       <nav aria-label="Main">
         <a href={`${base}#projects`}>Projects</a>
         <a href={`${base}#experience`}>Experience</a>
-        <a href={person.resume} download>Résumé</a>
+        <button type="button" popoverTarget="resumes">Résumé</button>
       </nav>
+      <ul className="menu" id="resumes" popover="auto">
+        {person.resumes.map((r) => <li key={r.href}><a href={r.href} download>{r.name}<span>PDF</span></a></li>)}
+      </ul>
       <ThemeToggle />
     </header>
   );
@@ -28,7 +31,7 @@ export function Footer() {
       <div className="close__end">
         <p>© 2026 {person.name}, Ahmedabad</p>
         <ul>
-          <li><a href={person.resume} download>Résumé</a></li>
+          {person.resumes.map((r) => <li key={r.href}><a href={r.href} download>{r.name}</a></li>)}
           <li><a href={person.github}>GitHub</a></li>
           <li><a href={person.linkedin}>LinkedIn</a></li>
         </ul>

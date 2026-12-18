@@ -8,7 +8,7 @@ type Item = { name: string; note: string; href: string; words: string; download?
 const items: Item[] = [
   ...projects.map((p) => ({ name: p.name, note: p.kind, href: `/work/${p.slug}/`, words: [p.card, ...p.stack].join(' ') })),
   { name: 'Experience', note: 'Appendo, Adani University', href: '/#experience', words: 'internship education work skills tools aws college degree' },
-  { name: 'Résumé', note: 'Download the PDF', href: person.resume, words: 'resume cv', download: true },
+  ...person.resumes.map((r) => ({ name: r.name, note: 'Download the PDF', href: r.href, words: 'cv', download: true })),
   { name: 'Email me', note: person.email, href: `mailto:${person.email}`, words: 'contact hire mail' },
   { name: 'GitHub', note: 'All my code', href: person.github, words: 'source repositories' },
   { name: 'LinkedIn', note: 'Profile', href: person.linkedin, words: 'contact social' },

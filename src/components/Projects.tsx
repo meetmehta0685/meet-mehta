@@ -1,56 +1,62 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { flushSync } from 'react-dom';
+import { useRef, useState, type FocusEvent, type PointerEvent } from 'react';
 import type { Project } from '@/data/site';
 
-type View = 'gallery' | 'list';
-const views: { id: View; label: string }[] = [{ id: 'gallery', label: 'Gallery' }, { id: 'list', label: 'List' }];
-
-/* The same markup serves both views; globals.css lays it out from data-view on <html>, which layout.tsx
-   restores before first paint. */
+/* A plain list. With a mouse, the hovered project's picture floats beside the pointer; with a keyboard it
+   sits beside the focused row. It repeats what the row says, so it is hidden from assistive tech. */
 export function Projects({ projects }: { projects: Project[] }) {
-  const [view, setView] = useState<View>('gallery');
-  useEffect(() => { if (document.documentElement.dataset.view === 'list') setView('list'); }, []);
+  const peek = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState<string | null>(null);
 
-  const choose = (next: View) => {
-    const apply = () => { document.documentElement.dataset.view = next; flushSync(() => setView(next)); };
-    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(apply);
-    else apply();
-    try { localStorage.setItem('view', next); } catch { /* storage blocked: the choice lasts for this page */ }
+  const place = (x: number, y: number) => {
+    const el = peek.current;
+    if (!el) return;
+    const w = el.offsetWidth, h = el.offsetHeight, gap = 28;
+    const left = x + gap + w > innerWidth - 12 ? x - gap - w : x + gap;
+    const top = Math.min(Math.max(y - h / 2, 12), innerHeight - h - 12);
+    el.style.transform = `translate(${Math.max(12, left)}px, ${top}px)`;
   };
+  const onMove = (e: PointerEvent, slug: string) => {
+    if (e.pointerType !== 'mouse') return;
+    place(e.clientX, e.clientY);
+    setShown(slug);
+  };
+  const onFocus = (e: FocusEvent<HTMLElement>, slug: string) => {
+    if (!e.target.matches(':focus-visible')) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    place(r.right, r.top + r.height / 2);
+    setShown(slug);
+  };
+  const hide = () => setShown(null);
 
   return (
     <section className="wrap projects" id="projects" aria-labelledby="projects-h">
-      <header className="projects__head">
-        <h2 id="projects-h">Projects</h2>
-        <fieldset className="switch">
-          <legend className="sr">Project layout</legend>
-          {views.map((v) => (
-            <label key={v.id}><input type="radio" name="view" value={v.id} checked={view === v.id} onChange={() => choose(v.id)} /><span>{v.label}</span></label>
-          ))}
-        </fieldset>
-      </header>
-      <ul className="cards">
+      <h2 id="projects-h">Projects</h2>
+      <ul className="rows" onPointerLeave={hide} onBlur={hide}>
         {projects.map((p) => (
-          <li key={p.slug} className="card" data-tint={p.slug}>
-            <div className="card__view" aria-hidden="true">
-              {p.shot
-                ? <img src={p.shot.src} alt="" width={1256} height={785} loading="lazy" decoding="async" />
-                : <div className="card__face">{p.face?.map((l, i) => (i ? <code key={l}>{l}</code> : <b key={l}>{l}</b>))}</div>}
-            </div>
-            <div className="card__name">
+          <li key={p.slug} className="row" onPointerMove={(e) => onMove(e, p.slug)} onFocus={(e) => onFocus(e, p.slug)}>
+            <div>
               <h3><a href={`/work/${p.slug}/`}>{p.name}</a></h3>
-              <p>{p.kind}</p>
+              <p className="row__kind">{p.kind}</p>
             </div>
-            <p className="card__text">{p.card}</p>
-            <p className="card__foot">
+            <p className="row__text">{p.card}</p>
+            <p className="row__foot">
               <span>{p.stack.slice(0, 3).join(', ')}</span>
               <a href={p.live ?? p.code} aria-label={`${p.live ? 'Live site' : 'Code'} for ${p.name}`}>{p.live ? 'Live site' : 'Code'}</a>
             </p>
           </li>
         ))}
       </ul>
+      <div className="peek" ref={peek} data-on={shown ? '' : undefined} aria-hidden="true">
+        {projects.map((p) => (
+          <div key={p.slug} className="peek__view" data-tint={p.slug} data-on={shown === p.slug ? '' : undefined}>
+            {p.shot
+              ? <img src={p.shot.src} alt="" width={1256} height={785} fetchPriority="low" decoding="async" />
+              : <div className="peek__face">{p.face?.map((l, i) => (i ? <code key={l}>{l}</code> : <b key={l}>{l}</b>))}</div>}
+          </div>
+        ))}
+      </div>
     </section>
   );
 }

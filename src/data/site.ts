@@ -5,7 +5,10 @@ export const person = {
   email: 'mehtameet685@gmail.com',
   github: 'https://github.com/meetmehta0685',
   linkedin: 'https://www.linkedin.com/in/meet-mehta685',
-  resume: '/Meet-Mehta-Resume.pdf',
+  resumes: [
+    { name: 'Full-stack résumé', href: '/Meet_Mehta_FullStack.pdf' },
+    { name: 'SDE résumé', href: '/Meet_Mehta_SDE.pdf' },
+  ],
   /* The opening portrait: a cut-out with a transparent background, in public/. */
   photo: { src: '/meet.webp', width: 704, height: 784 },
 };

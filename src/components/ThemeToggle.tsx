@@ -1,11 +1,10 @@
 'use client';
 
-/* With nothing saved the page follows the system. A saved choice is applied before first paint by the
+/* The page is dark until the visitor picks light. A saved choice is applied before first paint by the
    script in layout.tsx. */
 function flip() {
   const root = document.documentElement;
-  const now = root.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  root.dataset.theme = now === 'dark' ? 'light' : 'dark';
+  root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
   try { localStorage.setItem('theme', root.dataset.theme); } catch { /* storage blocked: the choice lasts for this page */ }
 }
 

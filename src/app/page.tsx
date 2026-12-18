@@ -1,29 +1,14 @@
-import { Footer, Header, mailto } from '@/components/Chrome';
-import { Network } from '@/components/Network';
+import { Footer, Header } from '@/components/Chrome';
+import { Opening } from '@/components/Opening';
 import { Projects } from '@/components/Projects';
-import { person, projects, skills } from '@/data/site';
+import { projects, skills } from '@/data/site';
 
 export default function Home() {
   return (
     <>
       <Header />
       <main id="main">
-        <section className="wrap opening" aria-labelledby="name">
-          <div className="opening__text">
-            <h1 id="name">Meet Mehta</h1>
-            <p className="opening__role">Full-stack developer in Ahmedabad. I build web apps in Next.js and backend systems in Go that recover when something breaks.</p>
-            <p className="opening__proof">Interned at Appendo in 2026. Graduating in 2027.</p>
-            <p className="actions">
-              <a className="btn" href={mailto}>Email me</a>
-              <a className="btn btn--line" href={person.resume} download>Résumé</a>
-              <a className="link" href={person.github}>GitHub</a>
-              <a className="link" href={person.linkedin}>LinkedIn</a>
-            </p>
-          </div>
-          <img className="portrait" src={person.photo.src} width={person.photo.width} height={person.photo.height} alt={person.name} fetchPriority="high" />
-          <Network />
-        </section>
-
+        <Opening />
         <Projects projects={projects} />
 
         <section className="wrap experience" id="experience" aria-labelledby="exp-h">
