@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist_Mono, Hanken_Grotesk, Newsreader, Oooh_Baby } from 'next/font/google';
+import { Familjen_Grotesk, Geist_Mono, Hanken_Grotesk, Oooh_Baby } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { SearchDock } from '@/components/SearchDock';
 import './globals.css';
 
 const hanken = Hanken_Grotesk({ subsets: ['latin'], display: 'swap', variable: '--sans' });
-const newsreader = Newsreader({ subsets: ['latin'], style: ['normal', 'italic'], axes: ['opsz'], variable: '--serif' });
+const familjen = Familjen_Grotesk({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--display' });
 const geist = Geist_Mono({ subsets: ['latin'], variable: '--mono' });
 const baby = Oooh_Baby({ subsets: ['latin'], weight: '400', variable: '--script' });
 
@@ -32,7 +32,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: restore }} /></head>
-      <body className={`${hanken.className} ${newsreader.variable} ${geist.variable} ${baby.variable}`}>{children}<SearchDock /></body>
+      <body className={`${hanken.className} ${familjen.variable} ${geist.variable} ${baby.variable}`}>{children}<SearchDock /></body>
     </html>
   );
 }

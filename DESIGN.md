@@ -1,6 +1,6 @@
 ---
 name: Meet Mehta portfolio
-description: A short, warm near-black portfolio with a serif greeting and a plain project list.
+description: A short, warm near-black portfolio with a large greeting and a plain project list.
 colors:
   ink: "#0d1012"
   plate: "#14181a"
@@ -16,17 +16,17 @@ colors:
   muted-dark: "#a8a49a"
 typography:
   display:
-    fontFamily: "Newsreader, serif"
+    fontFamily: "Familjen Grotesk, sans-serif"
     fontSize: "clamp(46px, 7vw, 84px)"
-    fontWeight: 400
-    lineHeight: 1.05
-    letterSpacing: "-0.035em"
-  headline:
-    fontFamily: "Newsreader, serif"
-    fontSize: "clamp(34px, 3.6vw, 44px)"
-    fontWeight: 400
+    fontWeight: 600
     lineHeight: 1.05
     letterSpacing: "-0.03em"
+  headline:
+    fontFamily: "Familjen Grotesk, sans-serif"
+    fontSize: "clamp(34px, 3.6vw, 44px)"
+    fontWeight: 600
+    lineHeight: 1.05
+    letterSpacing: "-0.02em"
   title:
     fontFamily: "Hanken Grotesk, sans-serif"
     fontSize: "20px"
@@ -60,7 +60,7 @@ components:
 # Design System: Meet Mehta portfolio
 
 ## Overview
-A greeting, a list, a record and an email address. The owner pinned the opening to a reference: place and time, a serif greeting with an underlined italic name, two short lines, one pill button and three icons.
+A greeting, a list, a record and an email address. The owner pinned the opening to a reference: place and time, a large greeting with an underlined italic name, two short lines, one pill button and three icons.
 
 ## Colors
 Warm near-black (#191917) and cream (#f5f2eb), reversed in the light theme. Dark is the default. Tokens use `light-dark()`.
@@ -71,13 +71,13 @@ Warm near-black (#191917) and cream (#f5f2eb), reversed in the light theme. Dark
 **The Fault Rule.** Red (#ff5a36) means something is broken right now, on the project pages.
 
 ## Typography
-- **Newsreader** at its display optical size, 400: h1 and h2. Italic only for the name in the greeting.
+- **Familjen Grotesk**, 600: h1, h2, the job title and the "Next project" name. No serif anywhere. Italic only for the name in the greeting.
 - **Hanken Grotesk**: everything else.
 - **Geist Mono**: the place and time line, and code in project previews.
 - **Oooh Baby**, thickened with a stroke: the MM mark only. The tab icon is the same letters as outlines, without the dot so they stay readable at 16px.
 
 ## Layout
-Column is `min(1120px, 100% - 40px)`. The portrait stands on the line above the projects. Projects and experience are records separated by hairlines.
+Column is `min(1120px, 100% - 40px)`. The portrait stands on the line above the projects. Projects are rows separated by hairlines. Experience has no hairlines: the job leads on the left, study sits beside it, and tools fill one quiet panel below.
 
 ## Elevation & Depth
 Only floating things cast a shadow: search, the résumé menu and the project preview.
@@ -88,7 +88,7 @@ Morning, Afternoon or Evening and a sun or moon, from the time in India.
 ### Project list and preview
 Hovering a row dims the others and floats its picture beside the pointer. Keyboard focus shows it beside the row. Touch screens cannot hover, so each row carries its picture, which swings up in 3D as it scrolls into view. With reduced motion it stays still.
 ### About me
-A serif opening line beside three short paragraphs, text only.
+Four short paragraphs at one size, text only, starting on the same column as the project descriptions.
 ### Résumé menu
 A native popover with the full-stack and SDE PDFs.
 ### Search
