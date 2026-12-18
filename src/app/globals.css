@@ -189,11 +189,34 @@ button, input { font: inherit; color: inherit; }
 .breaker__status { margin-top: 12px; min-height: 1.5em; font-weight: 500; }
 .breaker__note { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; color: var(--muted); font-size: 16px; }
 .undo { min-height: 44px; padding: 0; border: 0; background: none; color: var(--text); font-weight: 700; text-decoration: underline 1.5px; text-underline-offset: .24em; cursor: pointer; }
-/* the plates carry these words; the list is for screen readers, and for everyone when 3D is unavailable */
+/* the plates carry these words; the list is for screen readers */
 .parts { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.stage[data-live="off"] .stage__set { height: auto; }
-.stage[data-live="off"] .parts { position: static; width: 100%; height: auto; overflow: visible; clip-path: none; display: grid; gap: 6px; padding: 24px; }
-.stage[data-live="off"] .parts li { padding: 12px 18px; border-radius: 10px; background: var(--plate); color: var(--paper); }
+/* the stack in CSS 3D, for browsers that will not start WebGL. --k counts plates from the top. */
+.stage[data-live="off"] .stage__set { container-type: size; perspective: 1400px; }
+.stage[data-live="off"] canvas { visibility: hidden; }
+.stack { --w: min(72cqw, 74cqh); --gap: calc(var(--w) * .21); --spin: calc(38deg + var(--turn) * 1deg); position: absolute; top: 50%; left: 50%; width: var(--w); aspect-ratio: 6.2 / 3.88; transform-style: preserve-3d; transform: translate(-50%, -50%) rotateX(58deg) rotateZ(calc(var(--spin) * -1)); transition: transform 300ms var(--out); user-select: none; }
+.slab { --z: calc((1.5 - var(--k)) * var(--gap)); position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: end; padding: 0 4% 2.5% 9.5%; border-radius: calc(var(--w) * .028); background: var(--plate); color: var(--paper); font-size: calc(var(--w) * .046); line-height: 1.2; white-space: nowrap; transform-style: preserve-3d; transform: translateZ(var(--z)); transition: transform 600ms var(--out), background-color 200ms, color 200ms, opacity 400ms; animation: part 900ms var(--out); }
+/* a second sheet just below gives the plate its thickness */
+.slab::before, .slab::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: color-mix(in oklab, var(--plate) 70%, #000); transform: translateZ(calc(var(--w) * -.011)); }
+.slab::after { transform: translateZ(calc(var(--w) * -.022)); }
+.slab b { font-size: 1.6em; font-weight: 800; letter-spacing: -.02em; }
+.slab--top { justify-content: start; gap: .5em; padding: 5%; background: #eef1f2; color: var(--plate); }
+.slab--top:has(img) { padding: 0; }
+.slab--top img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.slab--top code { font: 500 .92em/1.2 var(--mono), monospace; }
+.slab:not(.slab--spare):is([data-hit="broken"], [data-hit="recovered"]) { background: var(--red); color: var(--ink); transform: translate(-19%, 38%) translateZ(var(--z)) rotateX(-6deg) rotateY(-7deg); }
+.slab:not(.slab--spare)[data-hit="recovered"] { opacity: 0; transform: translate(-30%, 60%) translateZ(calc(var(--z) - var(--w) * 1.2)) rotateX(-40deg) rotateY(-28deg); }
+.slab--spare { animation: none; }
+.slab--spare:not([data-hit="recovered"]) { opacity: 0; transform: translate(130%, -90%) translateZ(var(--z)); }
+/* posts are flat strips that always face the viewer */
+.post { --len: calc(var(--gap) * 3 + var(--w) * .14); position: absolute; left: calc(4% + 92% * var(--x)); top: calc(6% + 88% * var(--y)); width: calc(var(--w) * .015); height: var(--len); margin: calc(var(--len) / -2) 0 0 calc(var(--w) * -.0075); border-radius: 9px; background: linear-gradient(90deg, #8f979b, #eceff0 45%, #9aa2a6); transform: rotateZ(var(--spin)) rotateX(-90deg); animation: grow 900ms var(--out); }
+.post i { position: absolute; left: -35%; top: 0; width: 170%; height: calc(var(--w) * .055); border-radius: 9px; background: #fff; animation: pulse 4.2s linear infinite; animation-delay: calc(var(--i) * -.7s); --to: calc(var(--len) - 100%); }
+.post:nth-of-type(even) i { animation-direction: reverse; }
+.stage:has(.breaker[data-phase="broken"]) .post i { background: var(--red); animation-play-state: paused; }
+@keyframes part { from { transform: translateZ(calc(var(--z) * .1)); } }
+@keyframes grow { from { transform: rotateZ(var(--spin)) rotateX(-90deg) scaleY(.2); } }
+@keyframes pulse { from { transform: translateY(0); } to { transform: translateY(var(--to)); } }
+@media (prefers-reduced-motion: reduce) { .slab, .post { animation: none; } .post i { display: none; } }
 .built, .limits { padding-top: 64px; }
 .built dl { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 48px; margin-top: 24px; }
 .built dt { font-size: 20px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; }

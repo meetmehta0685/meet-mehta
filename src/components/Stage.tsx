@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { Phase, Scene } from '@/components/scene';
+import { Stack } from '@/components/Stack';
 import type { Project } from '@/data/site';
 
 type State = { layer: string | null; phase: Phase };
@@ -36,6 +37,7 @@ export function Stage({ project }: { project: Project }) {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const drag = useRef<{ id: number; x: number } | null>(null);
   const [state, setState] = useState<State>(idle);
+  const [turn, setTurn] = useState(0);
   const [live, setLive] = useState<'wait' | 'on' | 'off'>('wait');
 
   const set = (next: State) => { setState(next); scene.current?.setFault(next.layer, next.phase); };
@@ -54,11 +56,10 @@ export function Stage({ project }: { project: Project }) {
 
     (async () => {
       const font = getComputedStyle(document.body).fontFamily;
-      const [{ createScene }] = await Promise.all([
-        import('@/components/scene'),
-        document.fonts.load(`800 92px ${font}`),
-        document.fonts.load(`500 44px ${font}`),
-      ]);
+      /* a font that fails to load must not cost the visitor the 3D */
+      const fonts = Promise.allSettled([document.fonts.load(`800 92px ${font}`), document.fonts.load(`500 44px ${font}`)]);
+      const { createScene } = await import('@/components/scene');
+      await fonts;
       if (gone) return;
       const s = createScene(cv, project, { reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, font });
       scene.current = s;
@@ -67,8 +68,11 @@ export function Stage({ project }: { project: Project }) {
       const seen = new IntersectionObserver(([e]) => s.setActive(!!e?.isIntersecting));
       size.observe(cv); seen.observe(cv);
       cleanup.push(() => { size.disconnect(); seen.disconnect(); });
+      const lost = () => { s.setActive(false); size.disconnect(); seen.disconnect(); setLive('off'); };
+      cv.addEventListener('webglcontextlost', lost);
+      cleanup.unshift(() => cv.removeEventListener('webglcontextlost', lost));
       setLive('on');
-    })().catch(() => { if (!gone) setLive('off'); });
+    })().catch((e) => { if (!gone) { console.warn('WebGL did not start, using the CSS stack.', e); setLive('off'); } });
 
     return () => { gone = true; clearTimeout(timer.current); cleanup.forEach((f) => f()); };
   }, [project]);
@@ -76,15 +80,18 @@ export function Stage({ project }: { project: Project }) {
   const down = (e: PointerEvent) => { if (!e.button) drag.current = { id: e.pointerId, x: e.clientX }; };
   const move = (e: PointerEvent) => {
     if (drag.current?.id !== e.pointerId) return;
-    scene.current?.turn(e.clientX - drag.current.x);
+    const dx = e.clientX - drag.current.x;
+    scene.current?.turn(dx);
+    if (live === 'off') setTurn((t) => Math.min(Math.max(t + dx * 0.29, -31), 34));
     drag.current.x = e.clientX;
   };
-  const up = () => { if (drag.current) { drag.current = null; scene.current?.release(); } };
+  const up = () => { if (drag.current) { drag.current = null; scene.current?.release(); setTurn(0); } };
 
   return (
     <div className="stage" data-live={live} data-tint={project.slug}>
       <div className="stage__set" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up}>
         <canvas ref={canvas} aria-hidden="true" />
+        {live === 'off' && <Stack project={project} layer={state.layer} phase={state.phase} turn={turn} />}
         <ol className="parts" aria-label={`Layers of ${project.name}, top to bottom`}>
           {project.layers.map((l) => <li key={l.id}><b>{l.name}</b> {l.role}</li>)}
         </ol>

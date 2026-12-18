@@ -94,7 +94,7 @@ A native popover with the full-stack and SDE PDFs.
 ### Search
 Fixed at the bottom, opened with `/`. On phones it is a round button in the corner until tapped.
 ### Breaker and Stage
-One button per fault, a live status sentence (Running, Broken, Recovered), the label "A simulation, sped up", and "Put it back". The layers also exist as a list, which becomes visible when 3D is unavailable.
+One button per fault, a live status sentence (Running, Broken, Recovered), the label "A simulation, sped up", and "Put it back". When WebGL will not start, the same stack is drawn with CSS 3D (`Stack.tsx`), with the same breaks, pulses and drag. The layers also exist as a list for screen readers.
 
 ## Do's and Don'ts
 ### Do:
