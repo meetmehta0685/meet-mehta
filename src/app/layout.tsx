@@ -19,7 +19,8 @@ export const metadata: Metadata = {
   description,
   openGraph: { type: 'website', title, description, images: ['/share.jpg'] },
   twitter: { card: 'summary_large_image' },
-  icons: { icon: '/favicon.svg' },
+  /* raise v when the icon changes: browsers hold on to old tab icons */
+  icons: { icon: '/favicon.svg?v=2', apple: '/apple-touch-icon.png?v=2' },
 };
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', colorScheme: 'dark light' };

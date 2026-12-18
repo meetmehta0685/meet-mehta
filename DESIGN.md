@@ -68,13 +68,13 @@ Warm near-black (#191917) and cream (#f5f2eb), reversed in the light theme. Dark
 - **Ground**, **Surface**, **Raised**: the page, quiet fills, and things that float.
 - **Project tints**: grey, blue, violet, sand, green and rose behind each project's preview, 3D stage and "Next project" link. Nowhere else.
 
-**The Fault Rule.** Red (#ff5a36) means something is broken right now, on the project pages. The site icon is the one exception.
+**The Fault Rule.** Red (#ff5a36) means something is broken right now, on the project pages.
 
 ## Typography
 - **Newsreader** at its display optical size, 400: h1 and h2. Italic only for the name in the greeting.
 - **Hanken Grotesk**: everything else.
 - **Geist Mono**: the place and time line, and code in project previews.
-- **Oooh Baby**, thickened with a stroke: the MM mark only.
+- **Oooh Baby**, thickened with a stroke: the MM mark only. The tab icon is the same letters as outlines, without the dot so they stay readable at 16px.
 
 ## Layout
 Column is `min(1120px, 100% - 40px)`. The portrait stands on the line above the projects. Projects and experience are records separated by hairlines.
