@@ -1,5 +1,6 @@
 {
   "redirects": [
+    { "source": "/work/harvest-relay(/?)", "destination": "/work/food-rescue-network/", "permanent": true },
     { "source": "/Meet-Mehta-Resume.pdf", "destination": "/Meet_Mehta_FullStack.pdf", "permanent": false },
     { "source": "/work/go-reverse-proxy(/?)", "destination": "/#projects", "permanent": false }
   ]

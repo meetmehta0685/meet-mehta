@@ -40,19 +40,19 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    slug: 'harvest-relay',
-    name: 'Harvest Relay',
-    kind: 'Food rescue platform',
+    slug: 'food-rescue-network',
+    name: 'Food Rescue Network',
+    kind: 'Surplus food for NGOs',
     card: 'Donors report surplus food, the three nearest NGOs are asked, and a volunteer is tracked to the door.',
     layers: [
-      { id: 'app', name: 'Harvest Relay', role: 'The live app' },
+      { id: 'app', name: 'Food Rescue Network', role: 'The live app' },
       { id: 'dispatch', name: 'Dispatch', role: 'Finds a volunteer',
         fault: { action: 'Let an offer expire', broken: 'The volunteer never answered, so the offer expired.', spare: 'Next volunteer', recovered: 'The next volunteer is asked, and the donation stays active.' } },
       { id: 'realtime', name: 'Live updates', role: 'Sends every change',
         fault: { action: 'Lose an update', broken: 'A status update never arrived.', spare: 'Sent again', recovered: 'The database kept the update and retries until it is delivered.' } },
       { id: 'database', name: 'Database', role: 'Keeps every donation' },
     ],
-    h1: 'Harvest Relay, a food rescue platform',
+    h1: 'Food Rescue Network, a food rescue platform',
     lead: 'Donors, NGOs and volunteers each get their own flow, from a pin on the map to a pickup confirmed by a one-time code.',
     shot: { src: '/shots/harvest.webp', alt: 'Food Rescue Network home page showing the five steps of a food pickup' },
     live: 'https://food-ngo-beta.vercel.app/',
@@ -69,11 +69,10 @@ export const projects: Project[] = [
       { title: 'Retries missed updates', text: 'Realtime events go out through Ably, and the database keeps each one until it is delivered.' },
     ],
     stack: ['Next.js', 'Prisma', 'Neon', 'Auth.js', 'MapLibre', 'Ably'],
-    limitsTitle: 'Known limits of Harvest Relay',
+    limitsTitle: 'Known limits of Food Rescue Network',
     limits: [
       'Distance decides the match. Food type and NGO capacity are left to the people involved.',
       'Expired offers are cleared on the next signed-in request, since there is no separate worker.',
-      'The live site still carries its earlier name, Food Rescue Network.',
     ],
   },
   {

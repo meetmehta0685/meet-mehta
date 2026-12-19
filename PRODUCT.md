@@ -13,7 +13,7 @@ Primary: recruiters and HR screening candidates for full-stack and SDE roles. Th
 Meet Mehta's portfolio. Success is a recruiter emailing Meet or downloading the résumé, and remembering the projects they could play with.
 
 ## Positioning
-Meet's projects plan for failure: ClipSync rebuilds images from lost chunks, PrepRoom switches to curated questions when its AI is down, and Harvest Relay finds another volunteer when an offer expires. Visitors can break small simulations of these systems and watch them recover.
+Meet's projects plan for failure: ClipSync rebuilds images from lost chunks, PrepRoom switches to curated questions when its AI is down, and Food Rescue Network finds another volunteer when an offer expires. Visitors can break small simulations of these systems and watch them recover.
 
 ## Capabilities and Constraints
 - Next.js static export (`output: 'export'`, trailing slashes). A home page plus `/work/<slug>/` for each of six main projects.
