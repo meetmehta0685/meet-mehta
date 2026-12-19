@@ -85,11 +85,12 @@ button, input { font: inherit; color: inherit; }
 .opening em svg { position: absolute; left: -4%; bottom: -.02em; width: 104%; height: .15em; color: var(--muted); }
 .opening__role { margin-top: 30px; font-size: 22px; line-height: 1.4; font-weight: 500; }
 .opening__more { margin-top: 4px; color: var(--muted); font-size: 22px; line-height: 1.4; }
-.opening .actions { margin-top: 32px; gap: 14px 24px; }
+.opening .actions { margin-top: 32px; gap: 14px; }
 .btn--work { gap: 18px; min-height: 50px; padding: 0 24px; border-radius: 25px; font-weight: 600; }
+.btn--cv { min-height: 50px; border-radius: 25px; font-weight: 600; }
 .btn--work svg { transition: translate 320ms var(--out); }
 .btn--work:hover svg { translate: 0 3px; }
-.social { display: flex; padding-left: 14px; border-left: 1px solid var(--line); }
+.social { display: flex; margin-left: 10px; padding-left: 14px; border-left: 1px solid var(--line); }
 .social a { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; }
 .social a:hover { background: var(--surface); }
 .portrait { align-self: end; width: clamp(240px, 31vw, 376px); }
@@ -262,7 +263,8 @@ button, input { font: inherit; color: inherit; }
   .opening__role { margin-top: 24px; }
   .opening .actions { margin-top: 24px; gap: 12px 16px; }
   .btn--work { gap: 12px; padding-inline: 20px; }
-  .social { padding-left: 8px; }
+  /* the icons take their own line under the two buttons */
+  .social { width: 100%; margin-left: -11px; padding-left: 0; border-left: 0; }
   .social a { width: 44px; }
   .portrait { justify-self: center; width: 210px; }
   .breaker__status { min-height: 3em; }

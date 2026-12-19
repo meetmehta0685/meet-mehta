@@ -60,7 +60,7 @@ components:
 # Design System: Meet Mehta portfolio
 
 ## Overview
-A greeting, a list, a record and an email address. The owner pinned the opening to a reference: place and time, a large greeting with an underlined italic name, two short lines, one pill button and three icons.
+A greeting, a list, a record and an email address. The owner pinned the opening to a reference: place and time, a large greeting with an underlined italic name, two short lines, a filled and an outlined pill button, and three icons.
 
 ## Colors
 Warm near-black (#191917) and cream (#f5f2eb), reversed in the light theme. Dark is the default. Tokens use `light-dark()`.
@@ -88,7 +88,7 @@ Morning, Afternoon or Evening and a sun or moon, from the time in India.
 ### Project list and preview
 Hovering a row dims the others and floats its picture beside the pointer. Keyboard focus shows it beside the row. Touch screens cannot hover, so each row carries its picture, which swings up in 3D as it scrolls into view. With reduced motion it stays still.
 ### About me
-Four short paragraphs at one size, text only, starting on the same column as the project descriptions.
+Short paragraphs at one size, text only, starting on the same column as the project descriptions.
 ### Résumé menu
 A native popover with the full-stack and SDE PDFs.
 ### Search

@@ -31,6 +31,7 @@ export function Opening() {
           <a className="btn btn--work" href="#projects">View my work
             <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2.500v13M3.500 10 9 15.500l5.500-5.500" fill="none" stroke="currentColor" strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </a>
+          <a className="btn btn--line btn--cv" href={person.resumes[0]!.href} download>Résumé</a>
           <ul className="social">
             <li><a href={person.github} aria-label="GitHub"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.800 4.800 0 0 0-1-3.500c3 0 6-2 6-5.500.08-1.250-.27-2.480-1-3.500.28-1.150.28-2.350 0-3.500 0 0-1 0-3 1.500-2.640-.5-5.360-.5-8 0C6 2 5 2 5 2c-.3 1.150-.3 2.350 0 3.500A5.400 5.400 0 0 0 4 9c0 3.500 3 5.500 6 5.500-.39.49-.68 1.050-.85 1.650S8.930 17.380 9 18v4M9 18c-4.510 2-5-2-7-2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></a></li>
             <li><a href={person.linkedin} aria-label="LinkedIn"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9h4v12H3zM5 3a2.200 2.200 0 1 1 0 4.400A2.200 2.200 0 0 1 5 3ZM9.500 9h3.800v1.700c.6-1.100 2-2 3.900-2 3.600 0 4.300 2.300 4.300 5.400V21h-4v-6.100c0-1.500 0-3-1.900-3s-2.100 1.500-2.100 2.900V21h-4z" /></svg></a></li>

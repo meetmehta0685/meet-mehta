@@ -13,8 +13,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = projects.find((x) => x.slug === slug);
   if (!p) return {};
-  const title = `${p.name}: ${p.kind.toLowerCase()} by Meet Mehta`;
-  return { title, description: p.lead, openGraph: { type: 'website', title, description: p.lead, images: [p.shot?.src ?? '/share.jpg'] } };
+  /* lower the first letter only, and leave AI alone */
+  const kind = p.kind.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
+  const title = `${p.name}: ${kind} by Meet Mehta`;
+  return { title, description: p.lead, openGraph: { type: 'website', title, description: p.lead, images: [p.shot ? `/share/${p.slug}.jpg` : '/share.jpg'] } };
 }
 
 export default async function Work({ params }: Props) {

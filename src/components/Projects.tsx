@@ -3,9 +3,10 @@
 import { useRef, useState, type FocusEvent, type PointerEvent } from 'react';
 import type { Project } from '@/data/site';
 
-function Picture({ project: p, lazy }: { project: Project; lazy?: boolean }) {
+/* lazy everywhere: a picture inside a hidden box never loads, so phones skip the hover set */
+function Picture({ project: p }: { project: Project }) {
   return p.shot
-    ? <img src={p.shot.src} alt="" width={1256} height={785} loading={lazy ? 'lazy' : undefined} fetchPriority="low" decoding="async" />
+    ? <img src={p.shot.src} alt="" width={1256} height={785} loading="lazy" fetchPriority="low" decoding="async" />
     : <div className="peek__face">{p.face?.map((l, i) => (i ? <code key={l}>{l}</code> : <b key={l}>{l}</b>))}</div>;
 }
 
@@ -52,7 +53,7 @@ export function Projects({ projects }: { projects: Project[] }) {
               <span>{p.stack.slice(0, 3).join(', ')}</span>
               <a href={p.live ?? p.code} aria-label={`${p.live ? 'Live site' : 'Code'} for ${p.name}`}>{p.live ? 'Live site' : 'Code'}</a>
             </p>
-            <div className="row__pic" data-tint={p.slug} aria-hidden="true"><Picture project={p} lazy /></div>
+            <div className="row__pic" data-tint={p.slug} aria-hidden="true"><Picture project={p} /></div>
           </li>
         ))}
       </ul>

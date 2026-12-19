@@ -14,10 +14,10 @@ export default function Home() {
         <section className="wrap about" id="about" aria-labelledby="about-h">
           <h2 id="about-h">About me</h2>
           <div className="about__text">
-            <p>I’m Meet Mehta. I like finding out what happens when software breaks, then building the part that gets it going again.</p>
+            <p>I like finding out what happens when software breaks, then building the part that gets it going again.</p>
             <p>Copying something on one laptop and needing it on another is a small problem. <a href="/work/clipsync/">ClipSync</a> solves it in about a second, and the relay in between can’t read a word.</p>
             <p>Some problems belong to other people. <a href="/work/harvest-relay/">Harvest Relay</a> gets surplus food to nearby NGOs, and finds another volunteer when the first one doesn’t answer.</p>
-            <p>In summer 2026 I interned at Appendo Consulting and Services in Vadodara, building placement tools for college students. I’m studying computer science at Adani University and graduate in 2027.</p>
+            <p>I’m studying computer science at Adani University and graduate in 2027.</p>
           </div>
         </section>
 
