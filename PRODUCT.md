@@ -20,7 +20,7 @@ Meet's projects plan for failure: ClipSync rebuilds images from lost chunks, Pre
 - Content lives in `src/data/site.ts`.
 - Wording may be rewritten; facts may not change.
 - The site shows six main projects. The "More work" section was removed at the owner's request; smaller projects live on GitHub.
-- Simple yet delightful, at the owner's request: no textures, no 3D, one typeface (Hanken Grotesk). The home page is an opening, the six projects, About me, experience, tools and contact.
+- Simple yet delightful, at the owner's request: no textures, no 3D, one typeface (Hanken Grotesk). The home page is an opening, then Projects, About (experience, education, skills) and Contact.
 - Always pitch black, at the owner's request. No light theme.
 - The animated scenes are illustrations with sample data, not live demos.
 

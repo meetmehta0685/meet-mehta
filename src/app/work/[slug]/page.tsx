@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Footer, Header } from '@/components/Chrome';
+import { Items, Letters } from '@/components/Loose';
 import { Stage, StillTile } from '@/components/Play';
 import { projects } from '@/data/site';
 
@@ -30,9 +31,10 @@ export default async function Work({ params }: Props) {
     <>
       <Header />
       <main id="main">
-        <section className="wrap work" aria-labelledby="work-h">
+        <section className="wrap work" data-tile={p.slug} aria-labelledby="work-h">
           <div className="work__text">
-            <h1 id="work-h">{p.name}</h1>
+            <h1 id="work-h"><Letters text={p.name} /></h1>
+            <p className="kind">{p.kind}</p>
             <p className="work__lead">{p.lead}</p>
             <p className="actions">
               {p.live && <a className="btn" href={p.live}>Open live site</a>}
@@ -53,7 +55,7 @@ export default async function Work({ params }: Props) {
           <h2 id="facts-h">Details</h2>
           <dl className="tools">
             {p.facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
-            <div><dt>Built with</dt><dd>{p.stack.join(', ')}</dd></div>
+            <div><dt>Built with</dt><dd><Items text={p.stack.join(', ')} /></dd></div>
           </dl>
         </section>
 
@@ -62,9 +64,9 @@ export default async function Work({ params }: Props) {
           <ul className="prose">{p.limits.map((l) => <li key={l}>{l}</li>)}</ul>
         </section>
 
-        <a className="wrap next" href={`/work/${next.slug}/`}>
+        <a className="wrap next" data-tilt="" data-tile={next.slug} href={`/work/${next.slug}/`}>
           <StillTile slug={next.slug} />
-          <span><span>Next project</span><b>{next.name}</b></span>
+          <span className="next__text"><span>Next project</span><b className="hop"><Letters text={next.name} /></b></span>
         </a>
       </main>
       <Footer />

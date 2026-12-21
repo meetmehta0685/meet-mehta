@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Hanken_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { Feel } from '@/components/Feel';
 import { siteUrl } from '@/data/url';
 import './globals.css';
 
@@ -24,7 +25,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, view
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={hanken.variable}>
-      <body>{children}</body>
+      <body>{children}<Feel /></body>
     </html>
   );
 }

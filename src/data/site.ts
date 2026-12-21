@@ -13,7 +13,7 @@ export const person = {
   photo: { src: '/meet.webp', width: 766, height: 782 },
 };
 
-/* What goes wrong and what the real project does about it. Toy.tsx acts it out. */
+/* What goes wrong and what the real project does about it. The scenes in src/scenes act it out. */
 export type Fault = { action: string; broken: string; recovered: string };
 
 export type Project = {

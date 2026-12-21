@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Letters } from '@/components/Loose';
 import type { Project } from '@/data/site';
 import { scenes } from '@/scenes';
 import type { Phase } from '@/scenes/scene';
@@ -25,19 +26,23 @@ function Tile({ slug, run = 0, playing, onPhase, named }: { slug: string; run?: 
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   return (
+    <div className="frame">
+    <i className="aura" />
     <div className="tile" data-tile={slug} data-ready={ready || undefined} style={named ? { viewTransitionName: `tile-${slug}` } : undefined} aria-hidden="true">
       <Scene key={run} playing={playing} onPhase={onPhase} />
+      <i className="light" />
+    </div>
     </div>
   );
 }
 
-/* The project grid. A tile plays when pointed at or focused. Without a mouse, it plays once when it reaches the
+/* The first two projects lead with a full row each; the rest follow in a smaller grid. A tile plays when pointed at or focused. Without a mouse, it plays once when it reaches the
    middle of the screen. */
 export function Projects({ projects }: { projects: Project[] }) {
-  return <ul className="cards">{projects.map((p) => <Item key={p.slug} p={p} />)}</ul>;
+  return <ul className="cards">{projects.map((p, i) => <Item key={p.slug} p={p} lead={i < 2} />)}</ul>;
 }
 
-function Item({ p }: { p: Project }) {
+function Item({ p, lead }: { p: Project; lead: boolean }) {
   const s = useScene();
   const { play, reset } = s;
   const el = useRef<HTMLLIElement>(null);
@@ -65,13 +70,17 @@ function Item({ p }: { p: Project }) {
   useEffect(() => () => clearTimeout(later.current), []);
 
   return (
-    <li className="card" ref={el} onPointerEnter={(e) => e.pointerType === 'mouse' && start()} onPointerLeave={(e) => e.pointerType === 'mouse' && stop()} onFocus={start} onBlur={stop}>
+    <li className={lead ? 'card card--lead' : 'card'} data-tile={p.slug} data-tilt="" ref={el} onPointerEnter={(e) => e.pointerType === 'mouse' && start()} onPointerLeave={(e) => e.pointerType === 'mouse' && stop()} onFocus={start} onBlur={stop}>
       <Tile named slug={p.slug} run={s.run} playing={s.playing} onPhase={s.onPhase} />
-      <div className="card__head">
-        <h3><a href={`/work/${p.slug}/`}>{p.name}</a></h3>
-        <a className="card__out" href={p.live ?? p.code} aria-label={`${p.live ? 'Live site' : 'Code'} for ${p.name}`}>{p.live ? 'Live site' : 'Code'}</a>
+      <div className="card__text">
+        <h3 className="hop"><a href={`/work/${p.slug}/`}><Letters text={p.name} /></a></h3>
+        <p className="kind">{p.kind}</p>
+        <p className="card__about">{p.card}</p>
+        <p className="card__links">
+          <span aria-hidden="true">See project</span>
+          <a href={p.live ?? p.code} aria-label={`${p.live ? 'Live site' : 'Code'} for ${p.name}`}>{p.live ? 'Live site' : 'Code'}</a>
+        </p>
       </div>
-      <p>{p.card}</p>
     </li>
   );
 }
@@ -80,7 +89,7 @@ function Item({ p }: { p: Project }) {
 export function Stage({ p }: { p: Project }) {
   const s = useScene();
   return (
-    <figure className="stage" aria-label={`How ${p.name} recovers, as an illustration`}>
+    <figure className="stage" data-tile={p.slug} data-tilt="" aria-label={`How ${p.name} recovers, as an illustration`}>
       <Tile named slug={p.slug} run={s.run} playing={s.playing} onPhase={s.onPhase} />
       <figcaption>
         <p role="status">
