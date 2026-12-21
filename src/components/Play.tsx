@@ -1,43 +1,53 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Toy, type Phase } from '@/components/Toy';
 import type { Project } from '@/data/site';
+import { scenes } from '@/scenes';
+import type { Phase } from '@/scenes/scene';
 
-const BROKEN_MS = 1900, SHOW_MS = 3400;
+const STORY_MS = 6500;
 
-/* Runs a cartoon: idle, broken, recovered. `run` counts up so that starting again rebuilds the drawing. */
-function useToy() {
-  const [state, set] = useState<{ phase: Phase; run: number }>({ phase: 'idle', run: 0 });
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const clear = () => { timers.current.forEach(clearTimeout); timers.current = []; };
-  const reset = useCallback(() => { clear(); set((s) => (s.phase === 'idle' ? s : { phase: 'idle', run: s.run + 1 })); }, []);
+/* A scene rests on the product working, plays its failure and recovery once, and holds the recovered screen.
+   `run` counts up so that going back to the start is a fresh scene. */
+function useScene() {
+  const [state, set] = useState({ playing: false, phase: 'idle' as Phase, run: 0 });
   const play = useCallback(() => {
-    clear();
-    set((s) => ({ phase: s.phase === 'idle' ? 'broken' : 'idle', run: s.phase === 'idle' ? s.run : s.run + 1 }));
-    /* a replay shows the start for a moment first */
-    timers.current.push(setTimeout(() => set((s) => ({ ...s, phase: 'broken' })), 60), setTimeout(() => set((s) => ({ ...s, phase: 'recovered' })), BROKEN_MS));
+    set((s) => ({ ...s, playing: true, phase: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'recovered' : s.phase }));
   }, []);
-  useEffect(() => clear, []);
-  return { ...state, play, reset, busy: () => timers.current.length > 0 };
+  const reset = useCallback(() => set((s) => (s.playing ? { playing: false, phase: 'idle', run: s.run + 1 } : s)), []);
+  const onPhase = useCallback((phase: Phase) => set((s) => ({ ...s, phase })), []);
+  return { ...state, play, reset, onPhase };
 }
 
-/* The project list. A row plays its cartoon when pointed at or focused. Without a mouse, it plays once when it
-   reaches the middle of the screen. */
+/* `run` remounts the scene. The tile stays blank until the scene has chosen its phone or desktop layout. */
+function Tile({ slug, run = 0, playing, onPhase, named }: { slug: string; run?: number; playing: boolean; onPhase: (p: Phase) => void; named?: boolean }) {
+  const Scene = scenes[slug]!;
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  return (
+    <div className="tile" data-tile={slug} data-ready={ready || undefined} style={named ? { viewTransitionName: `tile-${slug}` } : undefined} aria-hidden="true">
+      <Scene key={run} playing={playing} onPhase={onPhase} />
+    </div>
+  );
+}
+
+/* The project grid. A tile plays when pointed at or focused. Without a mouse, it plays once when it reaches the
+   middle of the screen. */
 export function Projects({ projects }: { projects: Project[] }) {
-  return <ul className="rows">{projects.map((p) => <Row key={p.slug} p={p} />)}</ul>;
+  return <ul className="cards">{projects.map((p) => <Item key={p.slug} p={p} />)}</ul>;
 }
 
-function Row({ p }: { p: Project }) {
-  const { phase, run, play, reset } = useToy();
+function Item({ p }: { p: Project }) {
+  const s = useScene();
+  const { play, reset } = s;
   const el = useRef<HTMLLIElement>(null);
   const until = useRef(0);
   const later = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const start = useCallback(() => {
     clearTimeout(later.current);
-    if (performance.now() < until.current) return;
-    until.current = performance.now() + BROKEN_MS + SHOW_MS;
+    if (until.current) return;
+    until.current = performance.now() + STORY_MS;
     play();
   }, [play]);
   /* let the story finish before going back to the start */
@@ -55,31 +65,35 @@ function Row({ p }: { p: Project }) {
   useEffect(() => () => clearTimeout(later.current), []);
 
   return (
-    <li className="row" ref={el} onPointerEnter={(e) => e.pointerType === 'mouse' && start()} onPointerLeave={(e) => e.pointerType === 'mouse' && stop()} onFocus={start} onBlur={stop}>
-      <div className="row__toy" data-toy={p.slug} style={{ viewTransitionName: `toy-${p.slug}` }}><Toy key={run} slug={p.slug} phase={phase} /></div>
-      <div className="row__text">
+    <li className="card" ref={el} onPointerEnter={(e) => e.pointerType === 'mouse' && start()} onPointerLeave={(e) => e.pointerType === 'mouse' && stop()} onFocus={start} onBlur={stop}>
+      <Tile named slug={p.slug} run={s.run} playing={s.playing} onPhase={s.onPhase} />
+      <div className="card__head">
         <h3><a href={`/work/${p.slug}/`}>{p.name}</a></h3>
-        <p>{p.card}</p>
+        <a className="card__out" href={p.live ?? p.code} aria-label={`${p.live ? 'Live site' : 'Code'} for ${p.name}`}>{p.live ? 'Live site' : 'Code'}</a>
       </div>
-      <a className="row__out" href={p.live ?? p.code} aria-label={`${p.live ? 'Live site' : 'Code'} for ${p.name}`}>{p.live ? 'Live site' : 'Code'}</a>
+      <p>{p.card}</p>
     </li>
   );
 }
 
-/* The same cartoon on the project page, with a button and a sentence for each step. */
+/* The same scene on the project page, with a button and a sentence for each step. */
 export function Stage({ p }: { p: Project }) {
-  const { phase, run, play, reset } = useToy();
+  const s = useScene();
   return (
-    <figure className="stage" aria-label={`How ${p.name} recovers`}>
-      <div className="stage__toy" data-toy={p.slug} style={{ viewTransitionName: `toy-${p.slug}` }}><Toy key={run} slug={p.slug} phase={phase} /></div>
+    <figure className="stage" aria-label={`How ${p.name} recovers, as an illustration`}>
+      <Tile named slug={p.slug} run={s.run} playing={s.playing} onPhase={s.onPhase} />
       <figcaption>
         <p role="status">
-          {phase === 'idle' && 'Everything is running.'}
-          {phase === 'broken' && p.fault.broken}
-          {phase === 'recovered' && p.fault.recovered}
+          {s.phase === 'idle' && 'Everything is running.'}
+          {s.phase === 'broken' && p.fault.broken}
+          {s.phase === 'recovered' && p.fault.recovered}
         </p>
-        <button type="button" className="btn btn--line" onClick={phase === 'idle' ? play : reset}>{phase === 'idle' ? p.fault.action : 'Start over'}</button>
+        <button type="button" className="btn btn--line" onClick={s.playing ? s.reset : s.play}>{s.playing ? 'Start over' : p.fault.action}</button>
       </figcaption>
     </figure>
   );
+}
+const nothing = () => {};
+export function StillTile({ slug }: { slug: string }) {
+  return <Tile slug={slug} playing={false} onPhase={nothing} />;
 }

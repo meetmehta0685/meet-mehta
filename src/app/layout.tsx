@@ -3,7 +3,6 @@ import { Hanken_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { siteUrl } from '@/data/url';
 import './globals.css';
-import './toys.css';
 
 const hanken = Hanken_Grotesk({ subsets: ['latin'], variable: '--sans' });
 
@@ -17,10 +16,10 @@ export const metadata: Metadata = {
   openGraph: { type: 'website', title, description, images: ['/share.jpg'] },
   twitter: { card: 'summary_large_image' },
   /* raise v when the icon changes: browsers hold on to old tab icons */
-  icons: { icon: '/favicon.svg?v=2', apple: '/apple-touch-icon.png?v=2' },
+  icons: { icon: '/favicon.svg?v=3', apple: '/apple-touch-icon.png?v=3' },
 };
 
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', colorScheme: 'light dark' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', colorScheme: 'dark', themeColor: '#000000' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Footer, Header } from '@/components/Chrome';
-import { Stage } from '@/components/Play';
-import { Toy } from '@/components/Toy';
+import { Stage, StillTile } from '@/components/Play';
 import { projects } from '@/data/site';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -64,7 +63,7 @@ export default async function Work({ params }: Props) {
         </section>
 
         <a className="wrap next" href={`/work/${next.slug}/`}>
-          <span className="row__toy" data-toy={next.slug}><Toy slug={next.slug} phase="idle" /></span>
+          <StillTile slug={next.slug} />
           <span><span>Next project</span><b>{next.name}</b></span>
         </a>
       </main>

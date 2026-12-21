@@ -13,7 +13,7 @@ Primary: recruiters and HR screening candidates for full-stack and SDE roles. Th
 Meet Mehta's portfolio. Success is a recruiter emailing Meet or downloading the résumé, and remembering the projects they could play with.
 
 ## Positioning
-Meet's projects plan for failure: ClipSync rebuilds images from lost chunks, PrepRoom switches to curated questions when its AI is down, and Food Rescue Network finds another volunteer when an offer expires. Each project has a small cartoon that acts out its failure and recovery.
+Meet's projects plan for failure: ClipSync rebuilds images from lost chunks, PrepRoom switches to curated questions when its AI is down, and Food Rescue Network finds another volunteer when an offer expires. Each project has a small animated picture of the product that acts out its failure and recovery.
 
 ## Capabilities and Constraints
 - Next.js static export (`output: 'export'`, trailing slashes). A home page plus `/work/<slug>/` for each of six main projects.
@@ -21,8 +21,8 @@ Meet's projects plan for failure: ClipSync rebuilds images from lost chunks, Pre
 - Wording may be rewritten; facts may not change.
 - The site shows six main projects. The "More work" section was removed at the owner's request; smaller projects live on GitHub.
 - Simple yet delightful, at the owner's request: no textures, no 3D, one typeface (Hanken Grotesk). The home page is an opening, the six projects, About me, experience, tools and contact.
-- Light or dark follows the visitor's system.
-- The cartoons are illustrations, not live demos.
+- Always pitch black, at the owner's request. No light theme.
+- The animated scenes are illustrations with sample data, not live demos.
 
 ## Evidence on Hand
 - Résumés: `public/Meet_Mehta_FullStack.pdf` and `public/Meet_Mehta_SDE.pdf`. Project screenshots: `public/shots/`.
