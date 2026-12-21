@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Footer, Header } from '@/components/Chrome';
-import { Stage } from '@/components/Stage';
+import { Stage } from '@/components/Play';
+import { Toy } from '@/components/Toy';
 import { projects } from '@/data/site';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   /* lower the first letter only, and leave AI alone */
   const kind = p.kind.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
   const title = `${p.name}: ${kind} by Meet Mehta`;
-  return { title, description: p.lead, openGraph: { type: 'website', title, description: p.lead, images: [p.shot ? `/share/${p.slug}.jpg` : '/share.jpg'] } };
+  return { title, description: p.lead, openGraph: { type: 'website', title, description: p.lead, images: [`/share/${p.slug}.jpg`] } };
 }
 
 export default async function Work({ params }: Props) {
@@ -28,7 +29,7 @@ export default async function Work({ params }: Props) {
 
   return (
     <>
-      <Header base="/" />
+      <Header />
       <main id="main">
         <section className="wrap work" aria-labelledby="work-h">
           <div className="work__text">
@@ -38,26 +39,34 @@ export default async function Work({ params }: Props) {
               {p.live && <a className="btn" href={p.live}>Open live site</a>}
               <a className={p.live ? 'btn btn--line' : 'btn'} href={p.code}>Read the code</a>
             </p>
-            <dl className="facts">{p.facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>
           </div>
-          <Stage project={p} />
+          <Stage p={p} />
         </section>
 
-        <section className="wrap built" aria-labelledby="built-h">
+        <section className="wrap split" aria-labelledby="built-h">
           <h2 id="built-h">What it does</h2>
-          <dl>{p.built.map((b) => <div key={b.title}><dt>{b.title}</dt><dd>{b.text}</dd></div>)}</dl>
-          <p className="built__stack"><b>Built with</b> {p.stack.join(', ')}</p>
+          <dl className="built">{p.built.map((b) => <div key={b.title}><dt>{b.title}</dt><dd>{b.text}</dd></div>)}</dl>
         </section>
 
-        <section className="wrap limits" data-shot={p.shot ? '' : undefined} aria-labelledby="limits-h">
-          <div>
-            <h2 id="limits-h">Known limits</h2>
-            <ul>{p.limits.map((l) => <li key={l}>{l}</li>)}</ul>
-          </div>
-          {p.shot && <img src={p.shot.src} alt={p.shot.alt} width={1256} height={785} loading="lazy" decoding="async" />}
+        {p.shot && <div className="wrap"><img className="shot" src={p.shot.src} alt={p.shot.alt} width={1256} height={785} loading="lazy" decoding="async" /></div>}
+
+        <section className="wrap split" aria-labelledby="facts-h">
+          <h2 id="facts-h">Details</h2>
+          <dl className="tools">
+            {p.facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+            <div><dt>Built with</dt><dd>{p.stack.join(', ')}</dd></div>
+          </dl>
         </section>
 
-        <div className="wrap"><a className="next" data-tint={next.slug} href={`/work/${next.slug}/`}><span>Next project</span><b>{next.name}</b><span>{next.card}</span></a></div>
+        <section className="wrap split" aria-labelledby="limits-h">
+          <h2 id="limits-h">Known limits</h2>
+          <ul className="prose">{p.limits.map((l) => <li key={l}>{l}</li>)}</ul>
+        </section>
+
+        <a className="wrap next" href={`/work/${next.slug}/`}>
+          <span className="row__toy" data-toy={next.slug}><Toy slug={next.slug} phase="idle" /></span>
+          <span><span>Next project</span><b>{next.name}</b></span>
+        </a>
       </main>
       <Footer />
     </>

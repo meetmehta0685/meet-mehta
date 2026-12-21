@@ -1,14 +1,11 @@
 import type { Metadata, Viewport } from 'next';
-import { Familjen_Grotesk, Geist_Mono, Hanken_Grotesk, Oooh_Baby } from 'next/font/google';
+import { Hanken_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';
-import { SearchDock } from '@/components/SearchDock';
 import { siteUrl } from '@/data/url';
 import './globals.css';
+import './toys.css';
 
-const hanken = Hanken_Grotesk({ subsets: ['latin'], display: 'swap', variable: '--sans' });
-const familjen = Familjen_Grotesk({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--display' });
-const geist = Geist_Mono({ subsets: ['latin'], variable: '--mono' });
-const baby = Oooh_Baby({ subsets: ['latin'], weight: '400', variable: '--script' });
+const hanken = Hanken_Grotesk({ subsets: ['latin'], variable: '--sans' });
 
 const title = 'Meet Mehta: full-stack developer in Ahmedabad';
 const description = 'Full-stack developer building web apps in Next.js and backend systems in Go. Open to full-stack and SDE roles.';
@@ -23,16 +20,12 @@ export const metadata: Metadata = {
   icons: { icon: '/favicon.svg?v=2', apple: '/apple-touch-icon.png?v=2' },
 };
 
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', colorScheme: 'dark light' };
-
-/* Runs before first paint, so a saved theme never flashes the other one. */
-const restore = `try{var d=document.documentElement.dataset,t=localStorage.getItem('theme');if(t==='light'||t==='dark')d.theme=t}catch(e){}`;
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', colorScheme: 'light dark' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: restore }} /></head>
-      <body className={`${hanken.className} ${familjen.variable} ${geist.variable} ${baby.variable}`}>{children}<SearchDock /></body>
+    <html lang="en" className={hanken.variable}>
+      <body>{children}</body>
     </html>
   );
 }

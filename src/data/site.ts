@@ -1,4 +1,4 @@
-/* Everything the site says about the projects. Edit here; the pages and the 3D stage read from this file. */
+/* Everything the site says about the projects. Edit here; the pages and the cartoons read from this file. */
 
 export const person = {
   name: 'Meet Mehta',
@@ -13,20 +13,15 @@ export const person = {
   photo: { src: '/meet.webp', width: 766, height: 782 },
 };
 
-/* One plate in the 3D stack, top to bottom. `fault` makes it breakable: the plate drops out,
-   then `spare` slides in to replace it. Every recovery describes what the real project does. */
-export type Fault = { action: string; broken: string; recovered: string; spare: string };
-export type Layer = { id: string; name: string; role: string; fault?: Fault };
+/* What goes wrong and what the real project does about it. Toy.tsx acts it out. */
+export type Fault = { action: string; broken: string; recovered: string };
 
 export type Project = {
   slug: string;
   name: string;
   kind: string;
   card: string;
-  /* What the top plate shows when there is no screenshot. */
-  face?: string[];
-  layers: Layer[];
-  h1: string;
+  fault: Fault;
   lead: string;
   shot?: { src: string; alt: string };
   live?: string;
@@ -34,7 +29,6 @@ export type Project = {
   facts: { label: string; value: string }[];
   built: { title: string; text: string }[];
   stack: string[];
-  limitsTitle: string;
   limits: string[];
 };
 
@@ -44,15 +38,11 @@ export const projects: Project[] = [
     name: 'Food Rescue Network',
     kind: 'Surplus food for NGOs',
     card: 'Donors report surplus food, the three nearest NGOs are asked, and a volunteer is tracked to the door.',
-    layers: [
-      { id: 'app', name: 'Food Rescue Network', role: 'The live app' },
-      { id: 'dispatch', name: 'Dispatch', role: 'Finds a volunteer',
-        fault: { action: 'Let an offer expire', broken: 'The volunteer never answered, so the offer expired.', spare: 'Next volunteer', recovered: 'The next volunteer is asked, and the donation stays active.' } },
-      { id: 'realtime', name: 'Live updates', role: 'Sends every change',
-        fault: { action: 'Lose an update', broken: 'A status update never arrived.', spare: 'Sent again', recovered: 'The database kept the update and retries until it is delivered.' } },
-      { id: 'database', name: 'Database', role: 'Keeps every donation' },
-    ],
-    h1: 'Food Rescue Network, a food rescue platform',
+    fault: {
+      action: 'Let the offer expire',
+      broken: 'The volunteer never answered, so the offer expired.',
+      recovered: 'The next volunteer is asked, and the donation stays active.',
+    },
     lead: 'Donors, NGOs and volunteers each get their own flow, from a pin on the map to a pickup confirmed by a one-time code.',
     shot: { src: '/shots/harvest.webp', alt: 'Food Rescue Network home page showing the five steps of a food pickup' },
     live: 'https://food-ngo-beta.vercel.app/',
@@ -69,7 +59,6 @@ export const projects: Project[] = [
       { title: 'Retries missed updates', text: 'Realtime events go out through Ably, and the database keeps each one until it is delivered.' },
     ],
     stack: ['Next.js', 'Prisma', 'Neon', 'Auth.js', 'MapLibre', 'Ably'],
-    limitsTitle: 'Known limits of Food Rescue Network',
     limits: [
       'Distance decides the match. Food type and NGO capacity are left to the people involved.',
       'Expired offers are cleared on the next signed-in request, since there is no separate worker.',
@@ -80,16 +69,11 @@ export const projects: Project[] = [
     name: 'ClipSync',
     kind: 'Encrypted clipboard sync',
     card: 'Copy on one laptop and paste on another about a second later. The relay in between stores only ciphertext.',
-    face: ['Copied on the laptop', 'git clone github.com/', 'meetmehta0685/Clipboard-Sync'],
-    layers: [
-      { id: 'laptop', name: 'Laptop', role: 'Copies and encrypts' },
-      { id: 'direct', name: 'Direct link', role: 'Laptop to laptop',
-        fault: { action: 'Cut the direct link', broken: 'The laptops can no longer reach each other directly.', spare: 'Relay route', recovered: 'The clip takes the relay instead, still encrypted.' } },
-      { id: 'relay', name: 'Relay', role: 'Stores only ciphertext',
-        fault: { action: 'Drop some chunks', broken: 'Pieces of a large image went missing on the way.', spare: 'Chunks sent again', recovered: 'The receiver asks for the missing chunks and rebuilds the image.' } },
-      { id: 'phone', name: 'Phone app', role: 'Decrypts on the device' },
-    ],
-    h1: 'ClipSync, an encrypted clipboard sync',
+    fault: {
+      action: 'Cut the direct link',
+      broken: 'The laptops can no longer reach each other directly.',
+      recovered: 'The clip takes the relay instead, still encrypted.',
+    },
     lead: 'A Go daemon syncs text, images and files between laptops, and a web app brings the same clips to a phone. Clips are encrypted before they leave the device.',
     code: 'https://github.com/meetmehta0685/Clipboard-Sync',
     facts: [
@@ -104,7 +88,6 @@ export const projects: Project[] = [
       { title: 'Recovers lost chunks', text: 'Large images travel in pieces. A simulated test sends 60 chunks, drops 30% and still rebuilds the image.' },
     ],
     stack: ['Go', 'WebSockets', 'Noise', 'mDNS', 'SQLite', 'Next.js', 'Docker'],
-    limitsTitle: 'Known limits of ClipSync',
     limits: [
       'Phones cannot watch the clipboard in the background, so the phone app sends on a tap.',
       'Only the macOS clipboard has run on real hardware so far.',
@@ -116,14 +99,11 @@ export const projects: Project[] = [
     name: 'PrepRoom',
     kind: 'AI mock interviews',
     card: 'Five questions built from your résumé and target role, answered in text, voice or code, then a scored report.',
-    layers: [
-      { id: 'app', name: 'PrepRoom', role: 'The live app' },
-      { id: 'ai', name: 'AI interviewer', role: 'Asks and scores',
-        fault: { action: 'Take the AI offline', broken: 'The AI service stopped answering mid-interview.', spare: 'Curated questions', recovered: 'Curated questions and reports take over, so the interview goes on.' } },
-      { id: 'answers', name: 'Voice and code', role: 'Whisper, Monaco' },
-      { id: 'reports', name: 'Reports', role: 'Private to their owner' },
-    ],
-    h1: 'PrepRoom, a mock interview platform',
+    fault: {
+      action: 'Take the AI offline',
+      broken: 'The AI service stopped answering mid-interview.',
+      recovered: 'Curated questions take over, so the interview goes on.',
+    },
     lead: 'Candidates practise with an AI interviewer that reads their résumé and target role, or invite a friend into a private video room.',
     shot: { src: '/shots/preproom.webp', alt: 'PrepRoom home page with a choice of an AI interviewer or a peer interviewer' },
     live: 'https://prepwithpeers.vercel.app/',
@@ -140,7 +120,6 @@ export const projects: Project[] = [
       { title: 'Keeps working without AI', text: 'Curated questions and reports take over when the AI service is unavailable.' },
     ],
     stack: ['Next.js', 'TypeScript', 'Groq', 'Whisper', 'LiveKit', 'Prisma', 'Neon', 'Auth.js'],
-    limitsTitle: 'Known limits of PrepRoom',
     limits: [
       'Signing in needs a Google account.',
       'Each account can hold one live peer meeting at a time.',
@@ -152,15 +131,11 @@ export const projects: Project[] = [
     name: 'ResQRoute',
     kind: 'Emergency route planning',
     card: 'Compares the fastest road route with one scored for the traffic and urgency you set, then explains the choice.',
-    layers: [
-      { id: 'app', name: 'ResQRoute', role: 'The live app' },
-      { id: 'scoring', name: 'Route scoring', role: 'Traffic and urgency',
-        fault: { action: 'Add heavy traffic', broken: 'Heavy traffic was set, so the fastest route now scores badly.', spare: 'Another route', recovered: 'An alternative with a better score is chosen, even though its normal drive time is longer.' } },
-      { id: 'routes', name: 'Road routes', role: 'Drawn by OSRM',
-        fault: { action: 'Return one route', broken: 'The routing service found only one route, so there was nothing to compare.', spare: 'Detour route', recovered: 'The app asks again through a point off to the side and compares that detour.' } },
-      { id: 'places', name: 'Place search', role: 'OpenStreetMap' },
-    ],
-    h1: 'ResQRoute, an emergency route planner',
+    fault: {
+      action: 'Add heavy traffic',
+      broken: 'Heavy traffic was set, so the fastest route now scores badly.',
+      recovered: 'An alternative with a better score is chosen, even though its normal drive time is longer.',
+    },
     lead: 'Pick a starting point and an incident, then set the traffic and urgency. ResQRoute draws the fastest route and an emergency route on a real map, side by side.',
     shot: { src: '/shots/resqroute.webp', alt: 'ResQRoute comparing a normal route and an emergency route on a map of Ahmedabad' },
     live: 'https://resqroute-flame.vercel.app/',
@@ -177,7 +152,6 @@ export const projects: Project[] = [
       { title: 'Explains its choice', text: 'Drive time, distance and score sit side by side, with the rules that mattered most.' },
     ],
     stack: ['Next.js', 'TypeScript', 'MapLibre', 'OSRM', 'OpenStreetMap', 'Vitest'],
-    limitsTitle: 'Known limits of ResQRoute',
     limits: [
       'Traffic is simulated. You set the level, and the app assumes the fastest route is the most congested.',
       'On the live map the ants choose between a few complete routes. They do not search every road.',
@@ -189,15 +163,11 @@ export const projects: Project[] = [
     name: 'IELTSPrep AI',
     kind: 'Exam practice with AI',
     card: 'Timed practice for all four IELTS skills, a live voice examiner, and writing marked on the exam’s four criteria.',
-    layers: [
-      { id: 'app', name: 'IELTSPrep AI', role: 'The live app' },
-      { id: 'marker', name: 'AI marker', role: 'Marks the writing',
-        fault: { action: 'Use up the AI limit', broken: 'The AI model hit its request limit while marking.', spare: 'Next model', recovered: 'The same essay goes to the next model in line and still gets marked.' } },
-      { id: 'voice', name: 'Examiner voice', role: 'Reads questions',
-        fault: { action: 'Cut the voice', broken: 'The voice service stopped answering.', spare: 'Browser voice', recovered: 'The browser reads the question aloud instead.' } },
-      { id: 'records', name: 'Records', role: 'Private to you' },
-    ],
-    h1: 'IELTSPrep AI, practice for the IELTS exam',
+    fault: {
+      action: 'Use up the AI limit',
+      broken: 'The AI model hit its request limit while marking.',
+      recovered: 'The same essay goes to the next model in line and still gets marked.',
+    },
     lead: 'Learners sit timed Listening, Reading, Writing and Speaking tests, see an estimated band, and can take a full mock exam with a live AI examiner.',
     shot: { src: '/shots/ielts.webp', alt: 'IELTSPrep home page with sample listening and reading questions' },
     live: 'https://ieltsprep-ai.vercel.app/',
@@ -214,7 +184,6 @@ export const projects: Project[] = [
       { title: 'Plans the weeks ahead', text: 'A study plan is built from the target band, exam date and weak areas. Every attempt is saved to a private record.' },
     ],
     stack: ['Next.js', 'Express', 'TypeScript', 'Supabase', 'Groq', 'Whisper', 'LiveKit'],
-    limitsTitle: 'Known limits of IELTSPrep AI',
     limits: [
       'Bands are practice estimates and not official IELTS scores.',
       'Practice answers are scored from a transcript, so the pronunciation band is a rough guide.',
@@ -226,15 +195,11 @@ export const projects: Project[] = [
     name: 'AurumQMS',
     kind: 'Hospital and hotel operations',
     card: 'Hospital queues, records and pharmacy share one app with hotel rooms and guest requests. Each role sees only its own work.',
-    layers: [
-      { id: 'app', name: 'AurumQMS', role: 'The live app' },
-      { id: 'booking', name: 'Appointments', role: 'One patient a slot',
-        fault: { action: 'Double-book', broken: 'Two patients chose the same appointment time.', spare: 'Another time', recovered: 'The second booking is refused, and that patient is asked to pick another time.' } },
-      { id: 'rooms', name: 'Rooms', role: 'Gives out rooms',
-        fault: { action: 'Claim a room twice', broken: 'Two staff members asked for a room at the same moment.', spare: 'Next ready room', recovered: 'The second request skips the taken room and gets the next ready one.' } },
-      { id: 'access', name: 'Access rules', role: 'Seven roles' },
-    ],
-    h1: 'AurumQMS, one app for hospital and hotel staff',
+    fault: {
+      action: 'Double-book a slot',
+      broken: 'Two patients chose the same appointment time.',
+      recovered: 'The second booking is refused, and that patient is asked to pick another time.',
+    },
     lead: 'Patients book and follow their place in the queue, clinical teams handle records, lab work and discharge, and hotel staff assign rooms and answer guest requests.',
     shot: { src: '/shots/aurum.webp', alt: 'AurumQMS home page with a tab for each of its seven roles' },
     live: 'https://aurum-qms.vercel.app/',
@@ -251,7 +216,6 @@ export const projects: Project[] = [
       { title: 'Keeps each role apart', text: 'Pages and database rows are both checked by role. If a role cannot be confirmed, the user goes back to sign-in.' },
     ],
     stack: ['Next.js', 'TypeScript', 'Supabase', 'PostgreSQL', 'Zod', 'pdf-lib'],
-    limitsTitle: 'Known limits of AurumQMS',
     limits: [
       'The patient queue refreshes every 30 seconds, so it can be slightly behind.',
       'New accounts are patients or guests. An admin has to assign every staff role.',

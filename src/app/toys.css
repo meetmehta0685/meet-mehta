@@ -1,0 +1,128 @@
+/* How the cartoons in Toy.tsx move. [data-phase] goes idle, broken, recovered. A new run is a new svg, so
+   keyframes always start clean; the fade hides the change back to the start. */
+.toy { display: block; width: 100%; height: auto; font-family: var(--sans); animation: toy-in 220ms ease; }
+.toy g, .toy path { transform-box: fill-box; }
+@keyframes toy-in { from { opacity: 0; } }
+.toy { --soft: cubic-bezier(.65, 0, .35, 1); --out: cubic-bezier(.23, 1, .32, 1); --pop: cubic-bezier(.34, 1.4, .5, 1); }
+
+/* Food Rescue Network: the first rider stalls, the second takes the box */
+.food__a > g, .food__box { transition: transform 700ms var(--soft); }
+.toy[data-phase="broken"] :is(.food__a > g, .food__box), .toy[data-phase="recovered"] .food__a > g { transform: translateX(78px); }
+.food__a .toy__paint { transition: fill 300ms ease 700ms; }
+.toy:not([data-phase="idle"]) .food__a .toy__paint { fill: #c9b26a; }
+.food__wait { opacity: 0; transform: scale(.8); transform-origin: 50% 100%; transition: opacity 180ms ease, transform 260ms var(--pop); }
+.toy[data-phase="broken"] .food__wait { opacity: 1; transform: none; transition-delay: 750ms; }
+.toy[data-phase="broken"] .food__hand { animation: spin 900ms linear 800ms; }
+.food__hand { transform-origin: 50% 100%; }
+.food__b { transform: translateX(-130px); }
+.toy[data-phase="recovered"] .food__b { animation: food-b 2300ms both; }
+.toy[data-phase="recovered"] .food__box { animation: food-box 2300ms both; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes food-b {
+  0% { transform: translateX(-130px); animation-timing-function: var(--out); }
+  34%, 52% { transform: translateX(6px); animation-timing-function: var(--soft); }
+  100% { transform: translateX(118px); }
+}
+@keyframes food-box {
+  0%, 30% { transform: translateX(78px); animation-timing-function: cubic-bezier(.3, .6, .6, 1); }
+  38% { transform: translate(42px, -34px); animation-timing-function: cubic-bezier(.4, 0, .7, .5); }
+  46%, 52% { transform: translateX(6px); animation-timing-function: var(--soft); }
+  100% { transform: translateX(118px); }
+}
+
+/* ClipSync: the cable snaps, the page goes over the relay */
+.clip__left, .clip__right { transition: transform 420ms var(--pop); }
+.clip__left { transform-origin: 0 50%; } .clip__right { transform-origin: 100% 50%; }
+.toy:not([data-phase="idle"]) .clip__left { transform: rotate(38deg); }
+.toy:not([data-phase="idle"]) .clip__right { transform: rotate(-38deg); }
+.toy[data-phase="broken"] .clip__page { animation: clip-try 900ms 350ms both; }
+@keyframes clip-try { 0%, 100% { transform: none; } 45% { transform: translateX(22px) rotate(6deg); } 62% { transform: translateX(-8px) rotate(-3deg); } 80% { transform: translateX(3px); } }
+.clip__relay { opacity: 0; transform: scale(.85); transform-origin: center; transition: opacity 180ms ease, transform 300ms var(--pop); }
+.toy[data-phase="recovered"] .clip__relay { opacity: 1; transform: none; }
+.clip__up, .clip__down { stroke-dasharray: 1.1; stroke-dashoffset: 1.1; opacity: 0; transition: stroke-dashoffset 380ms var(--soft) 160ms; }
+.toy[data-phase="recovered"] :is(.clip__up, .clip__down) { stroke-dashoffset: 0; opacity: 1; }
+.toy[data-phase="recovered"] .clip__down { transition-delay: 420ms; }
+.toy[data-phase="recovered"] .clip__page { animation: clip-go 1500ms 650ms var(--soft) both; }
+@keyframes clip-go { 0% { transform: none; } 30% { transform: translateY(-88px); } 70% { transform: translate(188px, -88px); } 100% { transform: translateX(188px); } }
+
+/* PrepRoom: the interviewer shuts down, a deck of questions comes up */
+.prep__bot { transform-origin: 50% 100%; transition: transform 500ms var(--pop); }
+.prep__off { opacity: 0; }
+.prep__bulb { transition: fill 200ms ease; }
+.toy:not([data-phase="idle"]) .prep__on { opacity: 0; }
+.toy:not([data-phase="idle"]) .prep__off { opacity: 1; }
+.toy:not([data-phase="idle"]) .prep__bulb { fill: #2d6b4c; }
+.toy[data-phase="broken"] .prep__bot { transform: rotate(-9deg); }
+.toy[data-phase="recovered"] .prep__bot { transform: translateY(150px) rotate(-14deg); transition: transform 420ms var(--soft); }
+.prep__card { transform: translateY(190px); transition: transform 560ms var(--pop); }
+.toy[data-phase="recovered"] .prep__card { transform: none; animation: prep-wait 300ms; }
+@keyframes prep-wait { from, 99% { transform: translateY(190px); } }
+
+/* ResQRoute: the straight road fills up, the van goes round */
+.toy[data-phase="broken"] .resq__van, .toy[data-phase="recovered"] .resq__van { transform: translateX(58px); }
+.resq__van { transform-origin: center; transition: transform 700ms var(--soft); }
+.resq__car { opacity: 0; transform-origin: center; }
+.toy:not([data-phase="idle"]) .resq__car { animation: car 280ms var(--pop) both; }
+@keyframes car { from { opacity: 0; transform: translateY(-16px) scale(.9); } to { opacity: 1; transform: none; } }
+.resq__direct { transition: opacity 200ms ease; }
+.toy[data-phase="recovered"] .resq__direct { opacity: 0; }
+.resq__detour { stroke-dasharray: 1.1; stroke-dashoffset: 1.1; opacity: 0; }
+.toy[data-phase="recovered"] .resq__detour { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 620ms var(--soft); }
+.toy[data-phase="recovered"] .resq__van { animation: van 2000ms 480ms both; }
+@keyframes van {
+  0% { transform: translateX(58px); }
+  9% { transform: translateX(88px); }
+  14% { transform: translate(88px, -8px) rotate(-90deg); }
+  34% { transform: translate(88px, -80px) rotate(-90deg); }
+  40% { transform: translate(96px, -86px); }
+  64% { transform: translate(192px, -86px); }
+  69% { transform: translate(200px, -78px) rotate(90deg); }
+  88% { transform: translate(200px, -8px) rotate(90deg); }
+  93% { transform: translate(206px, 0); }
+  100% { transform: translate(230px, 0); }
+}
+
+/* IELTSPrep AI: one pen runs dry, the next finishes the page */
+.ielts__l2a, .ielts__l2b, .ielts__l3, .ielts__tick { stroke-dasharray: 1.15; stroke-dashoffset: 1.15; opacity: 0; }
+.toy:not([data-phase="idle"]) .ielts__l2a { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 450ms linear 350ms, opacity 0s 350ms; }
+.toy[data-phase="broken"] .ielts__p1 { animation: pen-1 1700ms both; }
+.toy[data-phase="recovered"] .ielts__p1 { opacity: 0; }
+.ielts__ink { transition: fill 350ms ease 750ms; }
+.toy:not([data-phase="idle"]) .ielts__p1 .ielts__ink { fill: #d6dae1; }
+@keyframes pen-1 {
+  0% { transform: none; animation-timing-function: var(--soft); }
+  20% { transform: translate(-92px, 45px); animation-timing-function: linear; }
+  47%, 62% { transform: translate(-46px, 42px); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+  100% { transform: translate(-30px, 260px) rotate(50deg); }
+}
+.toy[data-phase="recovered"] .ielts__p2 { animation: pen-2 2200ms both; }
+@keyframes pen-2 {
+  0% { transform: none; animation-timing-function: var(--soft); }
+  16% { transform: translate(-122px, 21px); animation-timing-function: linear; }
+  34% { transform: translate(-72px, 17px); animation-timing-function: var(--soft); }
+  46% { transform: translate(-165px, 58px); animation-timing-function: linear; }
+  68% { transform: translate(-70px, 51px); animation-timing-function: var(--soft); }
+  78% { transform: translate(-92px, 78px); animation-timing-function: linear; }
+  83% { transform: translate(-81px, 88px); animation-timing-function: linear; }
+  91% { transform: translate(-63px, 60px); animation-timing-function: var(--soft); }
+  100% { transform: none; }
+}
+.toy[data-phase="recovered"] .ielts__l2b { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 396ms linear 352ms, opacity 0s 352ms; }
+.toy[data-phase="recovered"] .ielts__l3 { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 484ms linear 1012ms, opacity 0s 1012ms; }
+.toy[data-phase="recovered"] .ielts__tick { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 290ms linear 1716ms, opacity 0s 1716ms; }
+
+/* AurumQMS: the slot is taken, so the second patient gets the next one */
+.toy[data-phase="broken"] .aurum__b { animation: bump 1000ms 200ms both; }
+.toy[data-phase="broken"] .aurum__a { animation: nudge 1000ms 200ms both; }
+.aurum__no { opacity: 0; }
+.toy[data-phase="broken"] .aurum__no { opacity: 1; transition: opacity 0s 550ms; }
+.toy[data-phase="broken"] .aurum__ok { opacity: 0; transition: opacity 0s 550ms; }
+.toy[data-phase="recovered"] .aurum__b { animation: hop 900ms 100ms both; }
+@keyframes bump { 0% { transform: none; animation-timing-function: cubic-bezier(.5, 0, .9, .6); } 34% { transform: translateY(-43px); animation-timing-function: var(--out); } 68% { transform: translateY(5px); } 100% { transform: none; } }
+@keyframes nudge { 0%, 33% { transform: none; animation-timing-function: var(--out); } 45% { transform: translateY(-7px); } 80%, 100% { transform: none; } }
+@keyframes hop { 0% { transform: none; animation-timing-function: var(--soft); } 45% { transform: translateX(96px); animation-timing-function: var(--pop); } 100% { transform: translate(96px, -86px); } }
+
+/* With reduced motion the cartoons jump between their three pictures. */
+@media (prefers-reduced-motion: reduce) {
+  .toy, .toy * { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; transition-delay: 0ms !important; }
+}
