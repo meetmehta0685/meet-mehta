@@ -9,9 +9,8 @@ const REACH = 74;
 
 /* Every hover that follows the hand, in one place, driven by one loop that stops when things are still:
      data-jolt   letters and words are knocked aside and spring back
-     data-tilt   the picture inside leans towards the pointer, with a light on it
+     data-tilt   the picture inside leans towards the pointer
      .btn        leans a few pixels towards the pointer
-     data-line   a light runs along the line above a row
    Plain state changes (cracks, underlines, colour) are transitions in globals.css. */
 export function Feel() {
   useEffect(() => {
@@ -63,32 +62,20 @@ export function Feel() {
     /* pictures */
     let lean: HTMLElement | null = null;
     const tilt = (host: HTMLElement | null, e: PointerEvent) => {
+      const put = (f: HTMLElement) => ([ry, rx]: number[]) => { f.style.transform = rx || ry ? `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg)` : ''; };
       if (lean && lean !== host) {
-        const f = lean.querySelector<HTMLElement>('.frame')!, b = bodies.get(f) ?? parked.get(f);
-        /* level again; the light fades where it is */
-        if (b) { b.s[0]!.to = b.s[1]!.to = 0; body(f, 4, b.k, b.c, b.put); }
+        const f = lean.querySelector<HTMLElement>('.frame')!;
+        body(f, 2, 130, 16, put(f)).s.forEach((s) => { s.to = 0; });
       }
-      const arrived = host && lean !== host;
       lean = host;
       if (!host) return;
-      const f = host.querySelector<HTMLElement>('.frame')!, light = f.querySelector<HTMLElement>('.light')!, q = host.getBoundingClientRect(), at = f.offsetParent === host ? f : null;
-      const w = f.offsetWidth, hh = f.offsetHeight, x = cap((e.clientX - q.left - (at?.offsetLeft ?? 0)) / w - 0.5, 0.5), y = cap((e.clientY - q.top - (at?.offsetTop ?? 0)) / hh - 0.5, 0.5);
-      const b = body(f, 4, 130, 15, ([ry, rx, lx, ly]) => {
-        f.style.transform = rx || ry ? `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg)` : '';
-        light.style.transform = `translate(${lx}px, ${ly}px)`;
-      });
-      b.s[0]!.to = x * 13; b.s[1]!.to = -y * 11; b.s[2]!.to = x * w; b.s[3]!.to = y * hh;
-      if (arrived) {
-        b.s[2]!.x = x * w; b.s[3]!.x = y * hh;
-        /* its name hops once, letter by letter */
-        host.querySelectorAll<HTMLElement>('.hop [data-k]').forEach((el, i) => {
-          if (el.getAnimations().some((a) => a.id === 'hop')) return;
-          el.animate([{ transform: 'none' }, { transform: `translateY(-.34em) rotate(${i % 2 ? 9 : -9}deg)`, offset: 0.35, easing: 'cubic-bezier(.34,1.56,.64,1)' }, { transform: 'none' }], { id: 'hop', duration: 520, delay: 24 * i ** 0.9, easing: 'cubic-bezier(.23,1,.32,1)' });
-        });
-      }
+      const f = host.querySelector<HTMLElement>('.frame')!, q = host.getBoundingClientRect();
+      const x = cap((e.clientX - q.left - f.offsetLeft) / f.offsetWidth - 0.5, 0.5), y = cap((e.clientY - q.top - f.offsetTop) / f.offsetHeight - 0.5, 0.5);
+      const b = body(f, 2, 130, 16, put(f));
+      b.s[0]!.to = x * 7; b.s[1]!.to = -y * 6;
     };
 
-    /* buttons and lines */
+    /* buttons */
     let pull: HTMLElement | null = null;
     const magnet = (el: HTMLElement | null, e: PointerEvent) => {
       const put = (b: HTMLElement) => ([x, y]: number[]) => { b.style.translate = `${x}px ${y}px`; };
@@ -98,18 +85,6 @@ export function Feel() {
       const q = el.getBoundingClientRect(), b = body(el, 2, 260, 15, put(el));
       b.s[0]!.to = cap((e.clientX - q.left - q.width / 2) * 0.12, 9); b.s[1]!.to = cap((e.clientY - q.top - q.height / 2) * 0.2, 6);
     };
-    const line = (row: HTMLElement | null, e: PointerEvent) => {
-      const glow = row?.querySelector<HTMLElement>('.glow');
-      if (!row || !glow) return;
-      const x = e.clientX - row.getBoundingClientRect().left, fresh = !row.matches('[data-lit]');
-      document.querySelectorAll('[data-lit]').forEach((r) => r !== row && r.removeAttribute('data-lit'));
-      row.dataset.lit = '';
-      const b = body(glow, 1, 150, 18, ([v]) => { glow.style.transform = `translateX(${v}px)`; });
-      if (fresh) b.s[0]!.x = x;
-      b.s[0]!.to = x;
-    };
-    /* the portrait keeps an eye on the pointer */
-    const opening = document.querySelector<HTMLElement>('.opening'), portrait = opening?.querySelector<HTMLElement>('.portrait');
 
     let was: { x: number; y: number; t: number } | null = null;
     const move = (e: PointerEvent) => {
@@ -118,19 +93,16 @@ export function Feel() {
       const vx = was ? cap((e.clientX - was.x) / dt, 2600) : 0, vy = was ? cap((e.clientY - was.y) / dt, 2600) : 0;
       was = { x: e.clientX, y: e.clientY, t: e.timeStamp };
       const t = e.target, host = t.closest('[data-jolt]') ?? t.closest('h1, h2')?.querySelector('[data-jolt]');
-      if (host && !host.closest('.hop')) jolt(host, e, vx, vy);
+      if (host) jolt(host, e, vx, vy);
       tilt(t.closest<HTMLElement>('[data-tilt]'), e);
       magnet(t.closest<HTMLElement>('.btn'), e);
-      const row = t.closest<HTMLElement>('[data-line]');
-      if (row) line(row, e); else document.querySelector('[data-lit]')?.removeAttribute('data-lit');
-      if (portrait && opening!.contains(t)) body(portrait, 1, 60, 14, ([x]) => { portrait.style.translate = `${x}px 0`; }).s[0]!.to = (e.clientX / innerWidth - 0.5) * 18;
     };
     /* a tap knocks the letters under the finger */
     const tap = (e: PointerEvent) => {
       const host = e.pointerType !== 'mouse' && e.target instanceof Element && (e.target.closest('[data-jolt]') ?? e.target.closest('h1, h2')?.querySelector('[data-jolt]'));
-      if (host && !host.closest('.hop')) jolt(host, e, 0, -2400);
+      if (host) jolt(host, e, 0, -2400);
     };
-    const out = (e: PointerEvent) => { tilt(null, e); magnet(null, e); was = null; document.querySelector('[data-lit]')?.removeAttribute('data-lit'); };
+    const out = (e: PointerEvent) => { tilt(null, e); magnet(null, e); was = null; };
     addEventListener('pointermove', move, { passive: true });
     addEventListener('pointerdown', tap, { passive: true });
     document.documentElement.addEventListener('pointerleave', out);

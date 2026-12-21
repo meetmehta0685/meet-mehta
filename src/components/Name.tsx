@@ -100,5 +100,5 @@ export function Name() {
 }
 
 export function BreakName() {
-  return <button type="button" className="try" onClick={() => dispatchEvent(new Event('name:break'))}>Try it on my name</button>;
+  return <button type="button" className="try link" onClick={() => dispatchEvent(new Event('name:break'))}>Try it on my name</button>;
 }

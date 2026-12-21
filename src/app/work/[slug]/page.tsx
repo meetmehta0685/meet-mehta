@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Footer, Header } from '@/components/Chrome';
-import { Items, Letters } from '@/components/Loose';
+import { Chunks } from '@/components/Chunks';
+import { Flush, Items, Letters } from '@/components/Loose';
 import { Stage, StillTile } from '@/components/Play';
 import { projects } from '@/data/site';
 
@@ -31,9 +32,9 @@ export default async function Work({ params }: Props) {
     <>
       <Header />
       <main id="main">
-        <section className="wrap work" data-tile={p.slug} aria-labelledby="work-h">
+        <section className="wrap grid work" data-tile={p.slug} aria-labelledby="work-h">
           <div className="work__text">
-            <h1 id="work-h"><Letters text={p.name} /></h1>
+            <h1 id="work-h"><Letters block text={p.name} /></h1>
             <p className="kind">{p.kind}</p>
             <p className="work__lead">{p.lead}</p>
             <p className="actions">
@@ -44,29 +45,36 @@ export default async function Work({ params }: Props) {
           <Stage p={p} />
         </section>
 
-        <section className="wrap split" aria-labelledby="built-h">
-          <h2 id="built-h">What it does</h2>
+        <section className="wrap grid split" aria-labelledby="built-h">
+          <h2 id="built-h"><Flush>What it does</Flush></h2>
           <dl className="built">{p.built.map((b) => <div key={b.title}><dt>{b.title}</dt><dd>{b.text}</dd></div>)}</dl>
         </section>
 
+        {p.slug === 'clipsync' && (
+          <section className="wrap grid split chunks" data-tile={p.slug} aria-labelledby="chunks-h">
+            <h2 id="chunks-h"><Flush>Try losing some</Flush></h2>
+            <Chunks />
+          </section>
+        )}
+
         {p.shot && <div className="wrap"><img className="shot" src={p.shot.src} alt={p.shot.alt} width={1256} height={785} loading="lazy" decoding="async" /></div>}
 
-        <section className="wrap split" aria-labelledby="facts-h">
-          <h2 id="facts-h">Details</h2>
+        <section className="wrap grid split" aria-labelledby="facts-h">
+          <h2 id="facts-h"><Flush>Details</Flush></h2>
           <dl className="tools">
             {p.facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
             <div><dt>Built with</dt><dd><Items text={p.stack.join(', ')} /></dd></div>
           </dl>
         </section>
 
-        <section className="wrap split" aria-labelledby="limits-h">
-          <h2 id="limits-h">Known limits</h2>
+        <section className="wrap grid split" aria-labelledby="limits-h">
+          <h2 id="limits-h"><Flush>Known limits</Flush></h2>
           <ul className="prose">{p.limits.map((l) => <li key={l}>{l}</li>)}</ul>
         </section>
 
-        <a className="wrap next" data-tilt="" data-tile={next.slug} href={`/work/${next.slug}/`}>
+        <a className="wrap grid next" data-tilt="" data-tile={next.slug} href={`/work/${next.slug}/`}>
           <StillTile slug={next.slug} />
-          <span className="next__text"><span>Next project</span><b className="hop"><Letters text={next.name} /></b></span>
+          <span className="next__text"><span>Next project</span><b><Flush>{next.name}</Flush></b></span>
         </a>
       </main>
       <Footer />

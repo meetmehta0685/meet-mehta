@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Letters } from '@/components/Loose';
+import { flush } from '@/components/Loose';
 import type { Project } from '@/data/site';
 import { scenes } from '@/scenes';
 import type { Phase } from '@/scenes/scene';
@@ -27,10 +27,8 @@ function Tile({ slug, run = 0, playing, onPhase, named }: { slug: string; run?: 
   useEffect(() => setReady(true), []);
   return (
     <div className="frame">
-    <i className="aura" />
     <div className="tile" data-tile={slug} data-ready={ready || undefined} style={named ? { viewTransitionName: `tile-${slug}` } : undefined} aria-hidden="true">
       <Scene key={run} playing={playing} onPhase={onPhase} />
-      <i className="light" />
     </div>
     </div>
   );
@@ -39,7 +37,7 @@ function Tile({ slug, run = 0, playing, onPhase, named }: { slug: string; run?: 
 /* The first two projects lead with a full row each; the rest follow in a smaller grid. A tile plays when pointed at or focused. Without a mouse, it plays once when it reaches the
    middle of the screen. */
 export function Projects({ projects }: { projects: Project[] }) {
-  return <ul className="cards">{projects.map((p, i) => <Item key={p.slug} p={p} lead={i < 2} />)}</ul>;
+  return <ul className="cards grid">{projects.map((p, i) => <Item key={p.slug} p={p} lead={i < 2} />)}</ul>;
 }
 
 function Item({ p, lead }: { p: Project; lead: boolean }) {
@@ -70,15 +68,19 @@ function Item({ p, lead }: { p: Project; lead: boolean }) {
   useEffect(() => () => clearTimeout(later.current), []);
 
   return (
-    <li className={lead ? 'card card--lead' : 'card'} data-tile={p.slug} data-tilt="" ref={el} onPointerEnter={(e) => e.pointerType === 'mouse' && start()} onPointerLeave={(e) => e.pointerType === 'mouse' && stop()} onFocus={start} onBlur={stop}>
+    <li className={lead ? 'card card--lead' : 'card card--half'} data-tile={p.slug} data-tilt="" data-phase={s.phase} ref={el} onPointerEnter={(e) => e.pointerType === 'mouse' && start()} onPointerLeave={(e) => e.pointerType === 'mouse' && stop()} onFocus={start} onBlur={stop}>
       <Tile named slug={p.slug} run={s.run} playing={s.playing} onPhase={s.onPhase} />
       <div className="card__text">
-        <h3 className="hop"><a href={`/work/${p.slug}/`}><Letters text={p.name} /></a></h3>
+        <h3><a href={`/work/${p.slug}/`} style={flush(p.name)}>{p.name}</a></h3>
         <p className="kind">{p.kind}</p>
-        <p className="card__about">{p.card}</p>
+        {lead && <p className="card__about">{p.card}</p>}
+        <dl className="fault">
+          <dt className="broke">Breaks</dt><dd className="broke">{p.fault.broken}</dd>
+          <dt className="back">Recovers</dt><dd className="back">{p.fault.recovered}</dd>
+        </dl>
         <p className="card__links">
-          <span aria-hidden="true">See project</span>
-          <a href={p.live ?? p.code} aria-label={`${p.live ? 'Live site' : 'Code'} for ${p.name}`}>{p.live ? 'Live site' : 'Code'}</a>
+          <span className="link" aria-hidden="true">See project</span>
+          <a className="link" href={p.live ?? p.code} aria-label={`${p.live ? 'Live site' : 'Code'} for ${p.name}`}>{p.live ? 'Live site' : 'Code'}</a>
         </p>
       </div>
     </li>

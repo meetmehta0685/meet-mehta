@@ -9,10 +9,11 @@ export default function Home() {
     <>
       <Header home />
       <main id="main">
-        <section className="wrap opening">
+        <section className="wrap grid opening">
           <Name />
           <div className="opening__text">
             <p className="opening__role"><strong>Full-stack developer in Ahmedabad.</strong> I build things that recover when they break. <BreakName /></p>
+            <p className="opening__open">Looking for a full-stack or SDE role. Graduating in 2027.</p>
             <p className="actions">
               <a className="btn" href="#projects">See my projects</a>
               <a className="btn btn--line" href={person.resumes[0]!.href} download>Get my résumé</a>
@@ -21,7 +22,7 @@ export default function Home() {
           <img className="portrait" src={person.photo.src} width={person.photo.width} height={person.photo.height} alt="Meet, smiling, in a denim jacket" fetchPriority="high" />
         </section>
 
-        <section className="wrap projects" id="projects" aria-labelledby="projects-h">
+        <section className="wrap part projects" id="projects" aria-labelledby="projects-h">
           <div className="top">
             <h2 id="projects-h"><Letters text="Projects" /></h2>
             <p className="on-hover">Point at a picture to watch the product break and recover.</p>
@@ -30,13 +31,13 @@ export default function Home() {
           <Projects projects={projects} />
         </section>
 
-        <section className="wrap about" id="about" aria-labelledby="about-h">
+        <section className="wrap part about" id="about" aria-labelledby="about-h">
           <div className="top">
             <h2 id="about-h"><Letters text="About me" /></h2>
             <p>I like finding out what happens when software breaks, then building the part that gets it going again.</p>
           </div>
 
-          <div className="row" data-line=""><i className="glow" />
+          <div className="row grid">
             <h3>Experience</h3>
             <div className="entry">
               <h4>Full-stack developer intern</h4>
@@ -46,7 +47,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="row" data-line=""><i className="glow" />
+          <div className="row grid">
             <h3>Education</h3>
             <div className="entries">
               <div className="entry">
@@ -62,7 +63,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="row" data-line=""><i className="glow" />
+          <div className="row grid">
             <h3>Skills</h3>
             <dl className="tools">{skills.map((s) => <div key={s.label}><dt>{s.label}</dt><dd><Items text={s.items} /></dd></div>)}</dl>
           </div>

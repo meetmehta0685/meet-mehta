@@ -7,14 +7,23 @@ const hue = (t: number) => {
   return { '--c': `color-mix(in oklab, ${HUES[i + 1]} ${Math.round((p - i) * 100)}%, ${HUES[i]})` } as CSSProperties;
 };
 
-/* Text whose letters can be knocked by the pointer and spring back (see Feel.tsx). Screen readers get it whole. */
-export function Letters({ text }: { text: string }) {
+/* Letters carry a little empty space on their left, in proportion to their size, so a large heading looks indented
+   next to the text under it. This pulls the first letter back until its ink is where small text has its own.
+   Measured from Hanken Grotesk at weight 600, in em. */
+const SIDE: Record<string, number> = { A: 0.011, C: 0.043, S: 0.031, T: 0.012, W: 0.017 };
+export const flush = (text: string): CSSProperties => ({ marginLeft: `calc(${-(SIDE[text[0]!] ?? 0.072)}em + 1px)` });
+
+export function Flush({ children }: { children: string }) { return <span style={flush(children)}>{children}</span>; }
+
+/* Text whose letters can be knocked by the pointer and spring back (see Feel.tsx). Screen readers get it whole.
+   `block` pulls every line back and not only the first, for names that may wrap. */
+export function Letters({ text, block }: { text: string; block?: boolean }) {
   const last = Math.max(1, text.replaceAll(' ', '').length - 1);
   let n = 0;
   return (
     <>
       <span className="sr">{text}</span>
-      <span aria-hidden="true" data-jolt="">
+      <span aria-hidden="true" data-jolt="" style={{ ...flush(text), display: block ? 'block' : undefined }}>
         {text.split(' ').map((w, k) => <span key={k}>{k > 0 && ' '}<span className="word">{[...w].map((c, i) => <span key={i} data-k="" style={hue(n++ / last)}>{c}</span>)}</span></span>)}
       </span>
     </>
