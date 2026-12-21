@@ -1,9 +1,16 @@
 import { Bar, Collapse, Stage, Window, type Act } from '@/stageshow';
 import { size, useScript, type Phase, type SceneProps } from './scene';
 
-/* The daemon on one laptop, the clipboard on the other. The direct link drops, so the clip goes through the relay. */
-type S = { step: number };
-const run = async (a: Act<S>, phase: (p: Phase) => void) => {
+/* The daemon on one laptop, the clipboard on the other. work: a clip goes straight across. fail: the direct link drops, so
+   it goes through the relay. */
+type S = { step: number; direct?: boolean };
+const work = async (a: Act<S>) => {
+  await a.wait(400);
+  a.put({ step: 1, direct: true });
+  await a.wait(1000);
+  a.put({ step: 4 });
+};
+const fail = async (a: Act<S>, phase: (p: Phase) => void) => {
   await a.wait(300);
   a.put({ step: 1 });
   await a.wait(700);
@@ -14,6 +21,8 @@ const run = async (a: Act<S>, phase: (p: Phase) => void) => {
   a.put({ step: 4 });
 };
 
+const jobs = { work: [work, { step: 4, direct: true }], fail: [fail, { step: 4 }] } as const;
+
 const lines = [
   ['dim', 'copied 1 text clip'],
   ['err', 'direct link lost'],
@@ -23,14 +32,14 @@ const lines = [
 
 export function ClipSync(p: SceneProps) {
   return (
-    <Stage<S> {...size} {...useScript(run, p, { step: 4 })} initial={{ step: 0 }} className="sc clip">
+    <Stage<S> {...size} {...useScript<S>(jobs, p)} initial={{ step: 0 }} className="sc clip">
       {(s) => (
         <>
           <Window chrome="terminal" title="laptop 1" className="clip-term">
             <div className="clip-lines">
               <div className="clip-line"><span className="dim">$</span> clipsync</div>
               <div className="clip-line ok">direct link to laptop 2</div>
-              {lines.map(([tone, text], i) => <Collapse key={text} open={s.step > i}><div className={`clip-line ${tone}`}>{text}</div></Collapse>)}
+              {lines.map(([tone, text], i) => <Collapse key={text} open={s.step > i && !(s.direct && (i === 1 || i === 2))}><div className={`clip-line ${tone}`}>{text}</div></Collapse>)}
             </div>
           </Window>
           <Window title="Laptop 2" className="clip-board">

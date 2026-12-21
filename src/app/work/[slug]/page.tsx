@@ -4,6 +4,7 @@ import { Footer, Header } from '@/components/Chrome';
 import { Chunks } from '@/components/Chunks';
 import { Flush, Items, Letters } from '@/components/Loose';
 import { Stage, StillTile } from '@/components/Play';
+import { Shot } from '@/components/Shot';
 import { projects } from '@/data/site';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -45,11 +46,6 @@ export default async function Work({ params }: Props) {
           <Stage p={p} />
         </section>
 
-        <section className="wrap grid split" aria-labelledby="built-h">
-          <h2 id="built-h"><Flush>What it does</Flush></h2>
-          <dl className="built">{p.built.map((b) => <div key={b.title}><dt>{b.title}</dt><dd>{b.text}</dd></div>)}</dl>
-        </section>
-
         {p.slug === 'clipsync' && (
           <section className="wrap grid split chunks" data-tile={p.slug} aria-labelledby="chunks-h">
             <h2 id="chunks-h"><Flush>Try losing some</Flush></h2>
@@ -57,7 +53,12 @@ export default async function Work({ params }: Props) {
           </section>
         )}
 
-        {p.shot && <div className="wrap"><img className="shot" src={p.shot.src} alt={p.shot.alt} width={1256} height={785} loading="lazy" decoding="async" /></div>}
+        <section className="wrap grid split" aria-labelledby="built-h">
+          <h2 id="built-h"><Flush>What it does</Flush></h2>
+          <dl className="built">{p.built.map((b) => <div key={b.title}><dt>{b.title}</dt><dd>{b.text}</dd></div>)}</dl>
+        </section>
+
+        {p.shot && <Shot shot={p.shot} />}
 
         <section className="wrap grid split" aria-labelledby="facts-h">
           <h2 id="facts-h"><Flush>Details</Flush></h2>

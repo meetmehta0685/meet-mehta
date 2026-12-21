@@ -12,11 +12,13 @@ export default function Home() {
         <section className="wrap grid opening">
           <Name />
           <div className="opening__text">
-            <p className="opening__role"><strong>Full-stack developer in Ahmedabad.</strong> I build things that recover when they break. <BreakName /></p>
+            <p className="opening__role"><strong>Full-stack developer in Ahmedabad.</strong></p>
+            <BreakName />
+            <p className="opening__role opening__what">I build web apps in Next.js and backend systems in Go.</p>
             <p className="opening__open">Looking for a full-stack or SDE role. Graduating in 2027.</p>
             <p className="actions">
               <a className="btn" href="#projects">See my projects</a>
-              <a className="btn btn--line" href={person.resumes[0]!.href} download>Get my résumé</a>
+              <a className="btn btn--line" href={person.resumes[0]!.href}>View my résumé</a>
             </p>
           </div>
           <img className="portrait" src={person.photo.src} width={person.photo.width} height={person.photo.height} alt="Meet, smiling, in a denim jacket" fetchPriority="high" />
@@ -25,8 +27,7 @@ export default function Home() {
         <section className="wrap part projects" id="projects" aria-labelledby="projects-h">
           <div className="top">
             <h2 id="projects-h"><Letters text="Projects" /></h2>
-            <p className="on-hover">Point at a picture to watch the product break and recover.</p>
-            <p className="on-touch">Each picture shows the product break and recover.</p>
+            <p>Six projects, with the code for each on GitHub. <span className="on-hover">Point at a picture to see it work.</span></p>
           </div>
           <Projects projects={projects} />
         </section>
@@ -34,7 +35,7 @@ export default function Home() {
         <section className="wrap part about" id="about" aria-labelledby="about-h">
           <div className="top">
             <h2 id="about-h"><Letters text="About me" /></h2>
-            <p>I like finding out what happens when software breaks, then building the part that gets it going again.</p>
+            <p>I study computer science at Adani University, interned at Appendo as a <span className="nb">full-stack</span> developer, and write Go, TypeScript, JavaScript, Python and C.</p>
           </div>
 
           <div className="row grid">

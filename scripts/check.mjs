@@ -35,8 +35,9 @@ if (!existsSync('out/index.html')) { console.error('No out/ folder. Run `npm run
 const server = createServer((q, r) => {
   let p = join('out', new URL(q.url, 'http://x').pathname);
   if (existsSync(p) && statSync(p).isDirectory()) p = join(p, 'index.html');
-  if (!existsSync(p)) { r.writeHead(404).end(); return; }
-  r.writeHead(200, { 'content-type': types[extname(p)] ?? 'application/octet-stream' });
+  const found = existsSync(p);
+  if (!found) p = 'out/404.html';
+  r.writeHead(found ? 200 : 404, { 'content-type': types[extname(p)] ?? 'application/octet-stream' });
   createReadStream(p).pipe(r);
 }).listen(0);
 const base = `http://localhost:${server.address().port}`;
@@ -45,7 +46,7 @@ const browser = await playwright[engine].launch(engine === 'chromium' ? { channe
 
 const measure = () => {
   const bad = [], name = (e) => `${e.tagName.toLowerCase()}${e.classList[0] ? `.${e.classList[0]}` : ''} "${e.textContent.trim().slice(0, 24)}"`;
-  const skip = '.tile, .sr, .shards, .lines, .menu, .skip, .chunks__picture';
+  const skip = '.tile, .sr, .shards, .lines, .skip, .chunks__picture';
   const shown = [...document.querySelectorAll('body *')].filter((e) => !e.closest(skip) && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
 
   const over = document.documentElement.scrollWidth - innerWidth;
@@ -57,7 +58,7 @@ const measure = () => {
   document.body.append(probe); const gutter = probe.getBoundingClientRect().width; probe.remove();
   const step = (wrap.width + gutter) / cols, lines = Array.from({ length: cols }, (_, i) => wrap.left + i * step), ends = lines.map((l) => l + step - gutter);
   const on = (v, list) => list.some((l) => Math.abs(l - v) < 1);
-  for (const e of document.querySelectorAll('h2, h3, h4, .entry p, .card__text > p, .card__text > dl, .top > p, .tools dt, .tools dd, .built dt, .built dd, .frame, .portrait, .chunks__picture, .chunks__text > *, .work__text > *, .opening__text > *, .prose, .shot, .next__text, .close__mail, .close__links')) {
+  for (const e of document.querySelectorAll('h2, h3, h4, .entry p, .card__text > p, .top > p, .tools dt, .tools dd, .built dt, .built dd, .frame, .portrait, .chunks__picture, .chunks__text > *, .work__text > *, .opening__text > :not(.try), .prose, .shot, .next__text, .close__mail, .close__links')) {
     const r = e.getBoundingClientRect();
     if (r.width && !on(r.left, lines)) bad.push(`${name(e)} starts at ${r.left.toFixed(1)}, not on a column`);
   }
@@ -67,17 +68,20 @@ const measure = () => {
   }
   /* neighbours: the same line of two cards is level */
   const half = [...document.querySelectorAll('.card--half')];
-  if (cols > 4) for (let i = 0; i < half.length; i += 2) for (const s of ['h3', '.kind', '.fault', '.card__links']) {
+  if (cols > 4) for (let i = 0; i < half.length; i += 2) for (const s of ['h3', '.kind', '.card__about', '.card__stack', '.card__links']) {
     const [a, b] = [half[i], half[i + 1]].map((c) => c.querySelector(s).getBoundingClientRect().top);
     if (Math.abs(a - b) > 0.6) bad.push(`${s} is not level across ${half[i].querySelector('h3').textContent} and its neighbour`);
   }
+
+  const marks = [...document.querySelectorAll('.ink')].filter((e) => e.getClientRects().length).length;
+  if (marks > 1) bad.push(`${marks} pen marks on one page`);
 
   const sizes = new Set();
   const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).map(Number).map((v) => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   for (const e of shown) {
     if (![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) continue;
     const s = getComputedStyle(e);
-    if (!e.closest('.btn')) { const c = (lum(s.color) + 0.05) / 0.05; if (c < 4.5) bad.push(`${name(e)} has contrast ${c.toFixed(1)}`); }
+    if (!e.closest('.btn, .switch')) { const c = (lum(s.color) + 0.05) / 0.05; if (c < 4.5) bad.push(`${name(e)} has contrast ${c.toFixed(1)}`); }
     sizes.add(s.fontSize);
     if (e.matches('p, dd, li')) {
       const g = document.createRange(); g.selectNodeContents(e);
@@ -108,6 +112,7 @@ const ink = async (page) => {
     const box = await h.evaluate((e) => { const r = (e.closest('h1, h2, .card__text, .next__text')).getBoundingClientRect(), q = e.getBoundingClientRect(), line = parseFloat(getComputedStyle(e).lineHeight); return { left: r.left + (e.matches('.name') ? parseFloat(getComputedStyle(e).fontSize) * 0.06 : 0), top: q.top, line, text: e.textContent.slice(0, 20) }; });
     const x = Math.floor(box.left) - 10;
     if (x < 0) continue;
+    if (box.top < 0 || !box.line) { bad.push(`could not see the heading "${box.text}" (${box.top.toFixed(0)}, ${box.line})`); continue; }
     const shot = await page.screenshot({ clip: { x, y: box.top, width: 40, height: box.line }, scale: 'device' });
     const at = await page.evaluate(async (src) => {
       const img = new Image(); img.src = src; await img.decode();
@@ -123,7 +128,7 @@ const ink = async (page) => {
   return bad;
 };
 
-const pages = ['/', '/work/food-rescue-network/', '/work/clipsync/', '/work/preproom/', '/work/resqroute/', '/work/ieltsprep-ai/', '/work/aurum-qms/', '/404.html'];
+const pages = ['/', '/work/food-rescue-network/', '/work/clipsync/', '/work/preproom/', '/work/resqroute/', '/work/ieltsprep-ai/', '/work/aurum-qms/', '/resume/', '/resume/sde/', '/work/clpsync/', `/${'long'.repeat(60)}/`];
 const widths = [320, 390, 768, 1024, 1440];
 await Promise.all(widths.map(async (width) => {
   const context = await browser.newContext({ viewport: { width, height: width < 500 ? 844 : 900 }, hasTouch: width < 800, reducedMotion: 'reduce', deviceScaleFactor: width === 1440 ? 2 : 1 });

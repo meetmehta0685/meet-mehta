@@ -15,12 +15,9 @@ export function Grid() {
     return () => removeEventListener('keydown', key);
   }, []);
   return (
-    <>
-      <button type="button" className="link" aria-pressed={on} onClick={() => setOn((v) => !v)}>Show the grid</button><kbd aria-hidden="true">G</kbd>
-      <div className="lines" data-on={on || undefined} aria-hidden="true">
-        <div className="wrap grid">{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</div>
-        <p>Everything starts on a column</p>
-      </div>
-    </>
+    <div className="lines" data-on={on || undefined} aria-hidden="true">
+      <div className="wrap grid">{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</div>
+      <p>Everything starts on a column</p>
+    </div>
   );
 }

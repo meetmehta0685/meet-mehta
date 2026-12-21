@@ -8,14 +8,11 @@ import { person } from '@/data/site';
    (@view-transition in globals.css). */
 export const mailto = `mailto:${person.email}?subject=${encodeURIComponent('Full-stack or SDE role')}`;
 
-export function Header({ home = false }: { home?: boolean }) {
+export function Header({ home = false, resume = false }: { home?: boolean; resume?: boolean }) {
   return (
     <header className="bar" id="top" data-home={home || undefined}>
       <a className="skip" href="#main">Skip to content</a>
-      <div className="bar__in wrap"><Nav home={home} /></div>
-      <ul className="menu" id="resumes" popover="auto">
-        {person.resumes.map((r) => <li key={r.href}><a href={r.href} download>{r.name}<span>PDF</span></a></li>)}
-      </ul>
+      <div className="bar__in wrap"><Nav home={home} resume={resume} /></div>
     </header>
   );
 }
@@ -28,9 +25,9 @@ export function Footer() {
       <ul className="close__links">
         <li><a className="link" href={person.github}>GitHub</a></li>
         <li><a className="link" href={person.linkedin}>LinkedIn</a></li>
-        {person.resumes.map((r) => <li key={r.href}><a className="link" href={r.href} download>{r.name}</a></li>)}
-        <li><Grid /></li>
+        {person.resumes.map((r) => <li key={r.href}><a className="link" href={r.href}>{r.name}</a></li>)}
       </ul>
+      <Grid />
     </footer>
   );
 }

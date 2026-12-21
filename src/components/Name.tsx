@@ -1,12 +1,12 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { Pen } from '@/components/Pen';
 import { Shatter } from '@/components/shatter';
 
 const WORDS = ['Meet', 'Mehta'];
 
-/* The name, as real text. Once on arrival it bursts into pieces and rebuilds itself, which is the sentence under it
-   acted out. Moving through it tears pieces off; pressing it breaks all of it. A canvas behind the words draws the
+/* The name, as real text. Once on arrival it bursts into pieces and rebuilds itself. Moving through it tears pieces off; pressing it breaks all of it. A canvas behind the words draws the
    pieces, and the page's own text returns as soon as they are home. */
 export function Name() {
   const root = useRef<HTMLHeadingElement>(null);
@@ -16,9 +16,12 @@ export function Name() {
     const h = root.current!, canvas = screen.current!, section = h.closest('section')!;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const fade = () => h.animate([{ opacity: 1 }, { opacity: 0.1, offset: 0.2 }, { opacity: 0.1, offset: 0.7 }, { opacity: 1 }], 1600);
+    /* the arrow beside the name waits for this, so it never points at pieces */
+    const settled = () => dispatchEvent(new Event('name:home'));
     let it: Shatter | null = null;
-    if (!still) try { it = new Shatter(canvas, (live) => { h.toggleAttribute('data-live', live); canvas.toggleAttribute('data-live', live); }); } catch { /* no WebGL: the name only fades */ }
+    if (!still) try { it = new Shatter(canvas, (live) => { h.toggleAttribute('data-live', live); canvas.toggleAttribute('data-live', live); if (!live) settled(); }); } catch { /* no WebGL: the name only fades */ }
     if (!it) {
+      document.fonts.ready.then(settled);
       addEventListener('name:break', fade);
       return () => removeEventListener('name:break', fade);
     }
@@ -56,8 +59,8 @@ export function Name() {
       /* only for someone arriving: not when coming back from a project or landing further down */
       const type = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;
       const within = type !== 'reload' && (type === 'back_forward' || document.referrer.startsWith(location.origin));
-      if (within || location.hash) return;
-      const play = () => { if (scrollY < innerHeight * 0.4 && !shatter.broken) { shatter.burst(); recoil(); } };
+      if (within || location.hash) { settled(); return; }
+      const play = () => { if (scrollY < innerHeight * 0.4 && !shatter.broken) { shatter.burst(); recoil(); } else if (!shatter.broken) settled(); };
       intro = setTimeout(() => { if (document.hidden) document.addEventListener('visibilitychange', play, { once: true }); else play(); }, 550);
     });
 
@@ -100,5 +103,10 @@ export function Name() {
 }
 
 export function BreakName() {
-  return <button type="button" className="try link" onClick={() => dispatchEvent(new Event('name:break'))}>Try it on my name</button>;
+  return (
+    <p className="try">
+      <button type="button" className="link" onClick={() => dispatchEvent(new Event('name:break'))}>Take my name apart</button>
+      <Pen shape="arrow" on="name:home" />
+    </p>
+  );
 }

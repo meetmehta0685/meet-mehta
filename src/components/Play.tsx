@@ -4,11 +4,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { flush } from '@/components/Loose';
 import type { Project } from '@/data/site';
 import { scenes } from '@/scenes';
-import type { Phase } from '@/scenes/scene';
+import type { Phase, SceneProps } from '@/scenes/scene';
 
 const STORY_MS = 6500;
 
-/* A scene rests on the product working, plays its failure and recovery once, and holds the recovered screen.
+/* A scene rests on a still of the product, plays its script once, and holds the last screen.
    `run` counts up so that going back to the start is a fresh scene. */
 function useScene() {
   const [state, set] = useState({ playing: false, phase: 'idle' as Phase, run: 0 });
@@ -21,14 +21,14 @@ function useScene() {
 }
 
 /* `run` remounts the scene. The tile stays blank until the scene has chosen its phone or desktop layout. */
-function Tile({ slug, run = 0, playing, onPhase, named }: { slug: string; run?: number; playing: boolean; onPhase: (p: Phase) => void; named?: boolean }) {
+function Tile({ slug, run = 0, playing, onPhase, job, named }: { slug: string; named?: boolean; run?: number } & SceneProps) {
   const Scene = scenes[slug]!;
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   return (
     <div className="frame">
     <div className="tile" data-tile={slug} data-ready={ready || undefined} style={named ? { viewTransitionName: `tile-${slug}` } : undefined} aria-hidden="true">
-      <Scene key={run} playing={playing} onPhase={onPhase} />
+      <Scene key={run} playing={playing} onPhase={onPhase} job={job} />
     </div>
     </div>
   );
@@ -68,16 +68,13 @@ function Item({ p, lead }: { p: Project; lead: boolean }) {
   useEffect(() => () => clearTimeout(later.current), []);
 
   return (
-    <li className={lead ? 'card card--lead' : 'card card--half'} data-tile={p.slug} data-tilt="" data-phase={s.phase} ref={el} onPointerEnter={(e) => e.pointerType === 'mouse' && start()} onPointerLeave={(e) => e.pointerType === 'mouse' && stop()} onFocus={start} onBlur={stop}>
-      <Tile named slug={p.slug} run={s.run} playing={s.playing} onPhase={s.onPhase} />
+    <li className={lead ? 'card card--lead' : 'card card--half'} data-tile={p.slug} data-tilt="" ref={el} onPointerEnter={(e) => e.pointerType === 'mouse' && start()} onPointerLeave={(e) => e.pointerType === 'mouse' && stop()} onFocus={start} onBlur={stop}>
+      <Tile named slug={p.slug} run={s.run} playing={s.playing} job="work" />
       <div className="card__text">
         <h3><a href={`/work/${p.slug}/`} style={flush(p.name)}>{p.name}</a></h3>
         <p className="kind">{p.kind}</p>
-        {lead && <p className="card__about">{p.card}</p>}
-        <dl className="fault">
-          <dt className="broke">Breaks</dt><dd className="broke">{p.fault.broken}</dd>
-          <dt className="back">Recovers</dt><dd className="back">{p.fault.recovered}</dd>
-        </dl>
+        <p className="card__about">{p.card}</p>
+        <p className="card__stack"><span className="sr">Built with </span>{p.stack.join(', ')}</p>
         <p className="card__links">
           <span className="link" aria-hidden="true">See project</span>
           <a className="link" href={p.live ?? p.code} aria-label={`${p.live ? 'Live site' : 'Code'} for ${p.name}`}>{p.live ? 'Live site' : 'Code'}</a>
@@ -87,7 +84,7 @@ function Item({ p, lead }: { p: Project; lead: boolean }) {
   );
 }
 
-/* The same scene on the project page, with a button and a sentence for each step. */
+/* On the project page the scene shows what happens when something goes wrong, with a button and a sentence for each step. */
 export function Stage({ p }: { p: Project }) {
   const s = useScene();
   return (
@@ -104,7 +101,6 @@ export function Stage({ p }: { p: Project }) {
     </figure>
   );
 }
-const nothing = () => {};
 export function StillTile({ slug }: { slug: string }) {
-  return <Tile slug={slug} playing={false} onPhase={nothing} />;
+  return <Tile slug={slug} playing={false} />;
 }

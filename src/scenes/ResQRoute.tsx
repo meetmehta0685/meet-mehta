@@ -1,9 +1,10 @@
 import { Count, Stage, Window, type Act } from '@/stageshow';
 import { size, useScript, type Phase, type SceneProps } from './scene';
 
-/* Turning traffic up makes the fastest road score badly, and a calmer road wins. Lower is better. */
-type S = { traffic: number; jam: boolean; found: boolean };
-const run = async (a: Act<S>, phase: (p: Phase) => void) => {
+/* Traffic is turned up and a calmer road wins. Lower is better. work: both routes are compared at once. fail: it stops
+   on the fastest road scoring badly first. */
+type S = { traffic: number; slow: boolean; jam: boolean; found: boolean };
+const turnUp = async (a: Act<S>) => {
   await a.wait(150);
   await a.move('knob', { duration: 550 });
   const from = a.center('knob');
@@ -11,17 +12,27 @@ const run = async (a: Act<S>, phase: (p: Phase) => void) => {
   const end = { x: rail.x + rail.width, y: from.y };
   const span = rail.width;
   await a.drag(end, (at) => a.put({ traffic: Math.round(Math.min(100, Math.max(20, ((at.x - rail.x) / span) * 100))) }), { duration: 900, path: (t, f, to) => ({ x: f.x + (to.x - f.x) * t, y: f.y }) });
-  a.put({ traffic: 100, jam: true }); phase('broken');
+};
+const work = async (a: Act<S>) => {
+  await turnUp(a);
+  a.put({ traffic: 100, slow: true, found: true });
+};
+const fail = async (a: Act<S>, phase: (p: Phase) => void) => {
+  await turnUp(a);
+  a.put({ traffic: 100, slow: true, jam: true }); phase('broken');
   await a.wait(1400);
   a.put({ found: true }); phase('recovered');
 };
+
+const end = { traffic: 100, slow: true, found: true };
+const jobs = { work: [work, { ...end, jam: false }], fail: [fail, { ...end, jam: true }] } as const;
 
 const FAST = 'M300 62 C286 104 262 116 268 150 S306 196 300 258';
 const CALM = 'M300 62 C350 66 392 78 398 122 S420 206 372 232 S318 246 300 258';
 
 export function ResQRoute(p: SceneProps) {
   return (
-    <Stage<S> {...size} {...useScript(run, p, { traffic: 100, jam: true, found: true })} initial={{ traffic: 20, jam: false, found: false }} accent="#f0593e" cursor={{ at: { wide: { x: 250, y: 300 }, compact: { x: 170, y: 270 } } }} className="sc resq">
+    <Stage<S> {...size} {...useScript<S>(jobs, p)} initial={{ traffic: 20, slow: false, jam: false, found: false }} accent="#f0593e" cursor={{ at: { wide: { x: 250, y: 300 }, compact: { x: 170, y: 270 } } }} className="sc resq">
       {(s, _rect, layout) => (
         <Window url="resqroute-flame.vercel.app" className="sc-win">
           <div className="resq-map">
@@ -38,7 +49,7 @@ export function ResQRoute(p: SceneProps) {
               <div className="resq-line"><span>Traffic</span><b className="sc-num">{s.traffic}%</b></div>
               <div className="resq-rail" data-target="rail"><i style={{ width: `${s.traffic}%` }} /><b data-target="knob" data-cursor="open" style={{ left: `${s.traffic}%` }} /></div>
               <div className="resq-cost">Route cost</div>
-              <div className="resq-route" data-pick={!s.found || undefined}><i className="dash" /><span>Fastest</span><b><Count value={s.jam ? 16 : 9} /></b></div>
+              <div className="resq-route" data-pick={!s.found || undefined}><i className="dash" /><span>Fastest</span><b><Count value={s.slow ? 16 : 9} /></b></div>
               <div className="resq-route" data-pick={s.found || undefined}><i /><span>Emergency</span><b>11</b></div>
             </div>
           </div>

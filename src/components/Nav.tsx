@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { person } from '@/data/site';
 
 const LINKS = [['projects', 'Projects'], ['about', 'About'], ['contact', 'Contact']] as const;
 
 /* The menu lists the page's three parts and marks the one being read. On the home page the small name joins it
    once the large name has scrolled away. */
-export function Nav({ home }: { home: boolean }) {
+export function Nav({ home, resume }: { home: boolean; resume: boolean }) {
   const [now, setNow] = useState('');
   const [past, setPast] = useState(!home);
 
@@ -36,7 +37,7 @@ export function Nav({ home }: { home: boolean }) {
         {LINKS.map(([id, label]) => (
           <a key={id} href={home || id === 'contact' ? `#${id}` : `/#${id}`} aria-current={now === id ? 'location' : undefined}>{label}</a>
         ))}
-        <button type="button" popoverTarget="resumes">Résumé</button>
+        <a href={person.resumes[0]!.href} aria-current={resume ? 'page' : undefined}>Résumé</a>
       </nav>
     </>
   );

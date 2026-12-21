@@ -1,4 +1,4 @@
-/* Everything the site says about the projects. Edit here; the pages and the cartoons read from this file. */
+/* Everything the site says about the projects. Edit here; the pages read from this file. */
 
 export const person = {
   name: 'Meet Mehta',
@@ -6,14 +6,15 @@ export const person = {
   github: 'https://github.com/meetmehta0685',
   linkedin: 'https://www.linkedin.com/in/meet-mehta685',
   resumes: [
-    { name: 'Full-stack résumé', href: '/Meet_Mehta_FullStack.pdf' },
-    { name: 'SDE résumé', href: '/Meet_Mehta_SDE.pdf' },
+    { name: 'Full-stack résumé', short: 'Full-stack', href: '/resume/', pdf: 'Meet_Mehta_FullStack.pdf' },
+    { name: 'SDE résumé', short: 'SDE', href: '/resume/sde/', pdf: 'Meet_Mehta_SDE.pdf' },
   ],
   /* The opening portrait: a cut-out with a transparent background, in public/. */
   photo: { src: '/meet.webp', width: 766, height: 782 },
 };
 
-/* What goes wrong and what the real project does about it. The scenes in src/scenes act it out. */
+/* What goes wrong and what the real project does about it. Only for the project's own page, where
+   the scene in src/scenes acts it out. */
 export type Fault = { action: string; broken: string; recovered: string };
 
 export type Project = {
@@ -23,7 +24,8 @@ export type Project = {
   card: string;
   fault: Fault;
   lead: string;
-  shot?: { src: string; alt: string };
+  /* `marks` are circled in red pen, in pixels of the 1256 by 785 picture. Phones show only the `close` part of it. */
+  shot?: { src: string; alt: string; note?: string; marks?: { x: number; y: number }[]; close?: { x: number; y: number; w: number; h: number } };
   live?: string;
   code: string;
   facts: { label: string; value: string }[];
@@ -137,7 +139,13 @@ export const projects: Project[] = [
       recovered: 'An alternative with a better score is chosen, even though its normal drive time is longer.',
     },
     lead: 'Pick a starting point and an incident, then set the traffic and urgency. ResQRoute draws the fastest route and an emergency route on a real map, side by side.',
-    shot: { src: '/shots/resqroute.webp', alt: 'ResQRoute comparing a normal route and an emergency route on a map of Ahmedabad' },
+    shot: {
+      src: '/shots/resqroute.webp',
+      alt: 'ResQRoute comparing a normal route and an emergency route on a map of Ahmedabad',
+      note: 'I circled the two model costs. In heavy traffic, the emergency route scores 11 where the normal route scores 16. Lower is better.',
+      marks: [{ x: 1145, y: 324 }, { x: 1145, y: 422 }],
+      close: { x: 926, y: 204, w: 304, h: 240 },
+    },
     live: 'https://resqroute-flame.vercel.app/',
     code: 'https://github.com/meetmehta0685/ResQRoute',
     facts: [
