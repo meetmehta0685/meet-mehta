@@ -41,6 +41,28 @@ test('dark mode follows the device until it is pressed, and pressing back hands 
   expect([button.getAttribute('aria-pressed'), root.dataset.theme, localStorage.getItem('theme')]).toEqual(['false', undefined, null]);
 });
 
+test('a second press while the theme is still changing turns it back, and the first change does not tidy up after it', async () => {
+  const ends: (() => void)[] = [];
+  document.startViewTransition = ((change: () => void) => { change(); return { ready: Promise.resolve(), finished: new Promise<void>((ok) => ends.push(ok)) }; }) as unknown as typeof document.startViewTransition;
+  try {
+    render(<Header />);
+    const root = document.documentElement, button = screen.getByRole('button', { name: 'Dark mode' });
+    await userEvent.click(button);
+    expect([root.dataset.theme, root.hasAttribute('data-switching')]).toEqual(['dark', true]);
+    /* the browser aims presses at the page while it changes. jsdom has no layout, so the button is at 0, 0 */
+    root.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 300, clientY: 0 }));
+    expect(root.dataset.theme).toBe('dark');
+    root.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 4, clientY: 4 }));
+    expect(root.dataset.theme).toBeUndefined();
+    ends[0]!();
+    await new Promise((ok) => setTimeout(ok));
+    expect(root.hasAttribute('data-switching')).toBe(true);
+    ends[1]!();
+    await new Promise((ok) => setTimeout(ok));
+    expect([root.hasAttribute('data-switching'), root.style.length]).toEqual([false, 0]);
+  } finally { Reflect.deleteProperty(document, 'startViewTransition'); localStorage.clear(); }
+});
+
 test('a saved choice is on the page before anything is drawn', () => {
   localStorage.setItem('theme', 'dark');
   new Function(paintFirst)();

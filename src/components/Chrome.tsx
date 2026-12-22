@@ -21,17 +21,20 @@ export function Header({ home = false, resume = false }: { home?: boolean; resum
 
 export function Footer() {
   return (
-    <footer className="close wrap" id="contact" aria-labelledby="close-h">
-      <h2 id="close-h"><Flush>{`I’m looking for an internship from ${internship.from}.`}</Flush></h2>
-      <CopyEmail href={mailto}>
-        <ul className="close__links">
-          <li><a className="link" href={person.github}><IconBrandGithub className="icon" stroke={1.75} aria-hidden="true" />GitHub</a></li>
-          <li><a className="link" href={person.linkedin}><IconBrandLinkedin className="icon" stroke={1.75} aria-hidden="true" />LinkedIn</a></li>
-          {person.resumes.map((r) => <li key={r.href}><a className="link" href={r.href}>{r.name}</a></li>)}
-        </ul>
-      </CopyEmail>
-      <span className="close__end" aria-hidden="true" />
-      <Grid />
+    <footer className="foot" id="contact" aria-labelledby="close-h">
+      <div className="foot__sky" aria-hidden="true" />
+      <div className="close wrap">
+        <h2 id="close-h"><Flush>{`I’m looking for an internship from ${internship.from}.`}</Flush></h2>
+        <CopyEmail href={mailto}>
+          <ul className="close__links">
+            <li><a className="link" href={person.github}><IconBrandGithub className="icon" stroke={1.75} aria-hidden="true" />GitHub</a></li>
+            <li><a className="link" href={person.linkedin}><IconBrandLinkedin className="icon" stroke={1.75} aria-hidden="true" />LinkedIn</a></li>
+            {person.resumes.map((r) => <li key={r.href}><a className="link" href={r.href}>{r.name}</a></li>)}
+          </ul>
+        </CopyEmail>
+        <span className="close__end" aria-hidden="true" />
+        <Grid />
+      </div>
     </footer>
   );
 }

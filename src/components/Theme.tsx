@@ -27,16 +27,44 @@ function subscribe(f: () => void) {
   return () => { heard.delete(f); mq.removeEventListener('change', f); removeEventListener('storage', reread); removeEventListener('pageshow', back); };
 }
 
+const AIM = ['--from-x', '--from-y', '--reach'];
+
+/* the new theme opens from the middle of the button and has to pass the farthest corner */
+function aim(root: HTMLElement) {
+  const b = document.querySelector('.theme')!.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+  const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  /* its edge is soft over the last fifth */
+  [x, y, Math.ceil(far / 0.8)].forEach((v, i) => root.style.setProperty(AIM[i]!, `${v}px`));
+}
+
+/* while the picture changes, the browser gives every press to the page, so pass on the ones meant for the button */
+function pass(e: MouseEvent) {
+  if (e.target !== document.documentElement) return;
+  const button = document.querySelector<HTMLElement>('.theme')!, b = button.getBoundingClientRect();
+  if (Math.abs(e.clientX - b.left - b.width / 2) <= 22 && Math.abs(e.clientY - b.top - b.height / 2) <= 22) button.click();
+}
+
+let latest = 0;
+
 function choose(dark: boolean) {
   /* choosing what the device already uses hands the decision back to the device */
   const choice = dark === device().matches ? null : dark ? 'dark' : 'light';
   try { if (choice) localStorage.setItem('theme', choice); else localStorage.removeItem('theme'); } catch { /* lasts for this page */ }
   const root = document.documentElement;
   const change = () => { paint(choice); flushSync(tell); };
-  const done = () => root.removeAttribute('data-switching');
+  /* pressed again before the end, the first change stops and must not tidy up after the second */
+  const mine = ++latest;
+  const done = () => {
+    if (mine !== latest) return;
+    root.removeAttribute('data-switching');
+    removeEventListener('click', pass);
+    AIM.forEach((name) => root.style.removeProperty(name));
+  };
   /* the page changes as one picture, not part by part */
   root.setAttribute('data-switching', '');
   if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    aim(root);
+    addEventListener('click', pass);
     const t = document.startViewTransition(change);
     t.ready.catch(() => {});
     t.finished.then(done, done);

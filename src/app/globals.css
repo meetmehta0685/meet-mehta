@@ -38,8 +38,8 @@
   /* corners: small things, controls, pictures. A corner inside a corner is the outer one less the gap */
   --r1: 8px; --r2: 12px; --r3: 20px;
 
-  /* speed: an answer, a change, a move */
-  --fast: 120ms; --base: 200ms; --slow: 280ms;
+  /* speed: an answer, a change, a move, and the whole page changing colour */
+  --fast: 120ms; --base: 200ms; --slow: 280ms; --turn: 640ms;
   --out: cubic-bezier(.23, 1, .32, 1);
   --move: cubic-bezier(.32, .72, 0, 1);
 
@@ -53,9 +53,11 @@
 
   --bar: 64px;
 }
-:root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; }
-@media print { :root, :root[data-theme] { color-scheme: light; } }
+:root { --night: 0; }
+@media (prefers-color-scheme: dark) { :root { --night: 1; } }
+:root[data-theme="light"] { color-scheme: light; --night: 0; }
+:root[data-theme="dark"] { color-scheme: dark; --night: 1; }
+@media print { .foot__sky { display: none !important; } :root, :root[data-theme] { color-scheme: light; } }
 @media (max-width: 760px) {
   :root {
     --cols: 4; --gutter: var(--s4); --edge: max(var(--s4), env(safe-area-inset-left), env(safe-area-inset-right)); --bar: 56px; --s8: 56px; --s9: 80px;
@@ -81,8 +83,8 @@
    place, so the old one stays under it */
 ::view-transition-group(bar) { animation: none; transform: none !important; z-index: 1; }
 ::view-transition-old(bar), ::view-transition-new(bar) { animation: none; opacity: 1; mix-blend-mode: normal; }
-::view-transition-old(tile-clipsync), ::view-transition-old(tile-preproom), ::view-transition-old(tile-food-rescue-network), ::view-transition-old(tile-go-reverse-proxy), ::view-transition-old(tile-ieltsprep-ai), ::view-transition-old(tile-resqroute), ::view-transition-old(tile-aurum-qms) { animation: none; opacity: 0; }
-::view-transition-new(tile-clipsync), ::view-transition-new(tile-preproom), ::view-transition-new(tile-food-rescue-network), ::view-transition-new(tile-go-reverse-proxy), ::view-transition-new(tile-ieltsprep-ai), ::view-transition-new(tile-resqroute), ::view-transition-new(tile-aurum-qms) { animation: none; opacity: 1; mix-blend-mode: normal; }
+::view-transition-old(tile-clipsync), ::view-transition-old(tile-preproom), ::view-transition-old(tile-food-rescue-network), ::view-transition-old(tile-go-reverse-proxy), ::view-transition-old(tile-ieltsprep-ai), ::view-transition-old(tile-resqroute), ::view-transition-old(tile-aurum-qms), ::view-transition-old(tile-nine-oclock-quiz) { animation: none; opacity: 0; }
+::view-transition-new(tile-clipsync), ::view-transition-new(tile-preproom), ::view-transition-new(tile-food-rescue-network), ::view-transition-new(tile-go-reverse-proxy), ::view-transition-new(tile-ieltsprep-ai), ::view-transition-new(tile-resqroute), ::view-transition-new(tile-aurum-qms), ::view-transition-new(tile-nine-oclock-quiz) { animation: none; opacity: 1; mix-blend-mode: normal; }
 
 *, ::before, ::after { box-sizing: border-box; }
 /* what is jumped to, or reached with Tab, stops clear of the bar and its soft edge */
@@ -122,7 +124,7 @@ img { display: block; max-width: 100%; height: auto; }
 @keyframes ink-draw { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } }
 
 /* header: stays at the top. What scrolls under it fades out instead of being cut through a letter */
-.bar { position: sticky; top: 0; z-index: 5; background: var(--ground); view-transition-name: bar; }
+.bar { position: sticky; top: 0; z-index: 5; overflow-x: clip; background: var(--ground); view-transition-name: bar; }
 .bar::after { content: ''; position: absolute; inset: 100% 0 auto; height: var(--s5); background: linear-gradient(var(--ground), transparent); pointer-events: none; }
 .bar__in { display: flex; flex-wrap: wrap; align-items: center; min-height: var(--bar); column-gap: var(--s5); }
 .bar__name { padding-block: var(--s3); font-weight: 600; text-decoration: none; transition: opacity var(--base) ease; }
@@ -139,11 +141,24 @@ img { display: block; max-width: 100%; height: auto; }
 /* dark mode: a moon in the light, a sun in the dark. Its room for a finger is wider than the icon */
 .bar .theme { position: relative; flex: none; display: grid; place-items: center; width: 20px; min-width: 0; height: 44px; padding: 0; border: 0; border-radius: var(--r1); background: none; color: var(--muted); }
 .theme::before { content: ''; position: absolute; inset: 0 calc(-1 * var(--s3)); }
-.theme svg { grid-area: 1 / 1; width: 20px; height: 20px; }
-.theme svg:first-of-type { color: light-dark(currentColor, transparent); }
-.theme svg:last-of-type { color: light-dark(transparent, currentColor); }
-/* while it changes, the whole page is one picture that fades */
+/* one sky: the moon and the sun sit a quarter turn apart around a point below the button, so one sets as the other rises */
+.theme svg { grid-area: 1 / 1; width: 20px; height: 20px; transform-origin: 50% 160%; transition: transform var(--turn) var(--move), opacity var(--base) ease; }
+.theme svg:first-of-type { transform: rotate(calc(var(--night) * -90deg)); opacity: calc(1 - var(--night)); }
+.theme svg:last-of-type { transform: rotate(calc((1 - var(--night)) * 90deg)); opacity: var(--night); }
+
+/* the new theme opens from the button as a circle with a soft edge. The page itself holds still, except for the
+   icons, which the circle uncovers first. --from-x, --from-y and --reach come from Theme.tsx */
+@property --open { syntax: '<length>'; inherits: false; initial-value: 0px; }
 [data-switching] *, [data-switching] ::before, [data-switching] ::after { transition: none !important; view-transition-name: none !important; }
+[data-switching] .theme svg { transition: transform var(--turn) var(--move), opacity var(--base) ease !important; }
+[data-switching]::view-transition { pointer-events: none; }
+[data-switching]::view-transition-old(root) { animation: none; opacity: 1; mix-blend-mode: normal; }
+[data-switching]::view-transition-new(root) {
+  --edge-mask: radial-gradient(circle at var(--from-x) var(--from-y), #000 calc(var(--open) * .8), transparent var(--open));
+  mix-blend-mode: normal; animation: theme-open var(--turn) cubic-bezier(.45, 0, .2, 1) both;
+  -webkit-mask-image: var(--edge-mask); mask-image: var(--edge-mask);
+}
+@keyframes theme-open { to { --open: var(--reach); } }
 
 /* buttons */
 .actions { display: flex; flex-wrap: wrap; gap: var(--s3); }
@@ -283,8 +298,33 @@ button, [data-slot="button"], .bar a { user-select: none; -webkit-user-select: n
 @keyframes from-left { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes tile-in { from { opacity: 0; } }
 
-/* contact: the address is the last thing on the page and as wide as it */
-.close { padding-block: var(--s9) max(var(--s6), env(safe-area-inset-bottom)); container-type: inline-size; position: relative; scroll-margin-top: calc(-1 * var(--s9) + var(--s4)); }
+/* contact: the page ends in the colour of the jacket. It starts as the page's own ground, so there is no edge, and what is
+   written on it takes stronger colours */
+.foot {
+  --muted: light-dark(#2b374b, #cfd9e7); --denim: light-dark(#123670, #c3daff); --faint: light-dark(#5d7296, #7d93b8);
+  --wash: light-dark(#10316a1a, #bcd4ff24); --select: light-dark(#a9c6f0, #234a85);
+  position: relative; isolation: isolate; overflow: clip; scroll-margin-top: calc(-1 * var(--s9) + var(--s4));
+}
+.foot__sky {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none; transform-origin: 50% 100%;
+  background:
+    radial-gradient(70% 46% at 78% 100%, light-dark(#5f8fd899, #3f7fe08c), transparent),
+    radial-gradient(60% 34% at 12% 100%, light-dark(#c3b7ea8c, #5a49b266), transparent),
+    linear-gradient(in oklab, var(--ground), light-dark(#e1eaf6, #040a15) 30%, light-dark(#bfd3ef, #0a1b38) 64%, light-dark(#8db0e3, #16407f));
+}
+/* grain keeps the long fade from showing steps */
+.foot__sky::after {
+  content: ''; position: absolute; inset: 0; mix-blend-mode: overlay; opacity: .5;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 200px;
+  -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%);
+}
+/* the colour comes up with the scroll */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) { .foot__sky { animation: sky-up linear both; animation-timeline: view(); animation-range: entry; } }
+}
+@keyframes sky-up { from { transform: scaleY(.55); } }
+/* the address is as wide as the page */
+.close { padding-block: var(--s9) calc(var(--s9) + env(safe-area-inset-bottom)); container-type: inline-size; position: relative; }
 .mail__link { display: block; width: max-content; margin-top: var(--s4); padding-block: var(--s2); text-decoration: none; }
 /* --mail-em is how wide the address is in this type, in em, and the margin is the space left of its m. Measure both again if the address changes */
 .mail__text { position: relative; z-index: 0; display: block; font: 600 calc(100cqi / var(--mail-em))/1.24 var(--sans); --mail-em: 11.29; margin-left: -.0645em; letter-spacing: -.04em; white-space: nowrap; transition: color var(--fast) ease; }
@@ -379,7 +419,7 @@ button, [data-slot="button"], .bar a { user-select: none; -webkit-user-select: n
   .marker, .index::before { background: Highlight; forced-color-adjust: none; }
   .index::before { width: 4px; border-radius: 0; }
   .switch [data-current] { outline: 2px solid Highlight; }
-  .bar::after { display: none; }
+  .bar::after, .foot__sky { display: none; }
   .send dl, .outage ol { border: 1px solid CanvasText; }
   .mail__text::before { background: Highlight; opacity: .4; forced-color-adjust: none; }
   .mail__text::after { background: Highlight; color: HighlightText; forced-color-adjust: none; }
