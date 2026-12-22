@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@ui-sdk/react/button';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Pen } from '@/components/Pen';
 
@@ -55,7 +56,7 @@ export function Chunks() {
           {s.step === 'asking' && `The receiver asks for only the ${pieces(s.total)} it is missing.`}
           {s.step === 'rebuilt' && `${pieces(s.total)} sent again. The photo is whole.`}
         </p>
-        <button type="button" className="btn" onClick={drop}>Drop 30%</button>
+        <Button onClick={drop}>Drop 30%</Button>
         <p className="chunks__note">This acts out ClipSync’s own test. You can also <span className="penned">press a single piece<Pen shape="line" /></span>.</p>
       </div>
     </div>

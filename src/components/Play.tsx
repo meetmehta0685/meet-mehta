@@ -1,5 +1,7 @@
 'use client';
 
+import { IconArrowUpRight, IconBrandGithub } from '@tabler/icons-react';
+import { Button } from '@ui-sdk/react/button';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { flush } from '@/components/Loose';
 import type { Project } from '@/data/site';
@@ -77,7 +79,7 @@ function Item({ p, lead }: { p: Project; lead: boolean }) {
         <p className="card__stack"><span className="sr">Built with </span>{p.stack.join(', ')}</p>
         <p className="card__links">
           <span className="link" aria-hidden="true">See project</span>
-          <a className="link" href={p.live ?? p.code} aria-label={`${p.live ? 'Live site' : 'Code'} for ${p.name}`}>{p.live ? 'Live site' : 'Code'}</a>
+          <a className="link" href={p.live ?? p.code} aria-label={`${p.live ? 'Live site' : 'Code'} for ${p.name}`}>{p.live ? <>Live site<IconArrowUpRight className="icon icon--end" stroke={1.75} aria-hidden="true" /></> : <><IconBrandGithub className="icon" stroke={1.75} aria-hidden="true" />Code</>}</a>
         </p>
       </div>
     </li>
@@ -96,7 +98,7 @@ export function Stage({ p }: { p: Project }) {
           {s.phase === 'broken' && p.fault.broken}
           {s.phase === 'recovered' && p.fault.recovered}
         </p>
-        <button type="button" className="btn btn--line" onClick={s.playing ? s.reset : s.play}>{s.playing ? 'Start over' : p.fault.action}</button>
+        <Button data-variant="outline" onClick={s.playing ? s.reset : s.play}>{s.playing ? 'Start over' : p.fault.action}</Button>
       </figcaption>
     </figure>
   );

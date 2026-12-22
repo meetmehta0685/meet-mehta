@@ -1,3 +1,6 @@
+import { IconDownload } from '@tabler/icons-react';
+import { Button } from '@ui-sdk/react/button';
+import { NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuList } from '@ui-sdk/react/navigation-menu';
 import { Footer, Header } from '@/components/Chrome';
 import { Letters } from '@/components/Loose';
 import { resumes, type Bit } from '@/data/resume';
@@ -25,10 +28,12 @@ export async function Resume({ version }: { version: 0 | 1 }) {
       <main id="main" className="wrap resume">
         <h1><Letters text="Résumé" /></h1>
         <div className="resume__bar">
-          <nav className="switch" aria-label="Résumé version">
-            {person.resumes.map((x) => <a key={x.href} href={x.href} aria-label={x.name} aria-current={x === mine ? 'page' : undefined}>{x.short}</a>)}
-          </nav>
-          <a className="btn btn--line" href={`/${mine.pdf}`} download>Download PDF</a>
+          <NavigationMenu className="switch" aria-label="Résumé version">
+            <NavigationMenuList>
+              {person.resumes.map((x) => <NavigationMenuItem key={x.href}><NavigationMenuLink href={x.href} aria-label={x.name} current={x === mine}>{x.short}</NavigationMenuLink></NavigationMenuItem>)}
+            </NavigationMenuList>
+          </NavigationMenu>
+          <Button data-variant="outline" render={<a href={`/${mine.pdf}`} download />}><IconDownload className="icon" stroke={1.75} aria-hidden="true" />Download PDF</Button>
         </div>
 
         <section className="row grid">

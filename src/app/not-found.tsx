@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Button } from '@ui-sdk/react/button';
 import { Header } from '@/components/Chrome';
 import { Lost } from '@/components/Lost';
 import { Flush } from '@/components/Loose';
@@ -12,7 +13,7 @@ export default function NotFound() {
       <main id="main" className="wrap lost">
         <h1><Flush>This page does not exist</Flush></h1>
         <Lost />
-        <p className="actions"><a className="btn" href="/">See the home page</a></p>
+        <p className="actions"><Button render={<a href="/" />}>See the home page</Button></p>
       </main>
     </>
   );

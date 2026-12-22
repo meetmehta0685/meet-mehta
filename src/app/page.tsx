@@ -1,3 +1,4 @@
+import { Button } from '@ui-sdk/react/button';
 import { Footer, Header } from '@/components/Chrome';
 import { Items, Letters } from '@/components/Loose';
 import { BreakName, Name } from '@/components/Name';
@@ -17,8 +18,8 @@ export default function Home() {
             <p className="opening__role opening__what">I build web apps in Next.js and backend systems in Go.</p>
             <p className="opening__open">Looking for a full-stack or SDE role. Graduating in 2027.</p>
             <p className="actions">
-              <a className="btn" href="#projects">See my projects</a>
-              <a className="btn btn--line" href={person.resumes[0]!.href}>View my résumé</a>
+              <Button render={<a href="#projects" />}>See my projects</Button>
+              <Button data-variant="outline" render={<a href={person.resumes[0]!.href} />}>View my résumé</Button>
             </p>
           </div>
           <img className="portrait" src={person.photo.src} width={person.photo.width} height={person.photo.height} alt="Meet, smiling, in a denim jacket" fetchPriority="high" />

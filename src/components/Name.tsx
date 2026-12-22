@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@ui-sdk/react/button';
 import { useEffect, useRef } from 'react';
 import { Pen } from '@/components/Pen';
 import { Shatter } from '@/components/shatter';
@@ -105,7 +106,7 @@ export function Name() {
 export function BreakName() {
   return (
     <p className="try">
-      <button type="button" className="link" onClick={() => dispatchEvent(new Event('name:break'))}>Take my name apart</button>
+      <Button className="link" data-variant="link" onClick={() => { dispatchEvent(new Event('name:break')); }}>Take my name apart</Button>
       <Pen shape="arrow" on="name:home" />
     </p>
   );

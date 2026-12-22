@@ -1,5 +1,6 @@
 'use client';
 
+import { NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuList } from '@ui-sdk/react/navigation-menu';
 import { useEffect, useState } from 'react';
 import { person } from '@/data/site';
 
@@ -33,12 +34,16 @@ export function Nav({ home, resume }: { home: boolean; resume: boolean }) {
   return (
     <>
       <a className="bar__name" href={home ? '#top' : '/'} data-hidden={past ? undefined : ''} inert={!past}>Meet Mehta</a>
-      <nav aria-label="Main">
-        {LINKS.map(([id, label]) => (
-          <a key={id} href={home || id === 'contact' ? `#${id}` : `/#${id}`} aria-current={now === id ? 'location' : undefined}>{label}</a>
-        ))}
-        <a href={person.resumes[0]!.href} aria-current={resume ? 'page' : undefined}>Résumé</a>
-      </nav>
+      <NavigationMenu aria-label="Main">
+        <NavigationMenuList>
+          {LINKS.map(([id, label]) => {
+            const href = home || id === 'contact' ? `#${id}` : `/#${id}`, here = now === id;
+            /* `current` alone would say "page", but these are places on one page */
+            return <NavigationMenuItem key={id}><NavigationMenuLink current={here} render={here ? <a href={href} aria-current="location" /> : <a href={href} />}>{label}</NavigationMenuLink></NavigationMenuItem>;
+          })}
+          <NavigationMenuItem><NavigationMenuLink current={resume} href={person.resumes[0]!.href}>Résumé</NavigationMenuLink></NavigationMenuItem>
+        </NavigationMenuList>
+      </NavigationMenu>
     </>
   );
 }

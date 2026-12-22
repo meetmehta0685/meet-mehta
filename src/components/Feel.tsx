@@ -10,7 +10,7 @@ const REACH = 74;
 /* Every hover that follows the hand, in one place, driven by one loop that stops when things are still:
      data-jolt   letters and words are knocked aside and spring back
      data-tilt   the picture inside leans towards the pointer
-     .btn        leans a few pixels towards the pointer
+     buttons     lean a few pixels towards the pointer
    Plain state changes (cracks, underlines, colour) are transitions in globals.css. */
 export function Feel() {
   useEffect(() => {
@@ -95,7 +95,7 @@ export function Feel() {
       const t = e.target, host = t.closest('[data-jolt]') ?? t.closest('h1, h2')?.querySelector('[data-jolt]');
       if (host) jolt(host, e, vx, vy);
       tilt(t.closest<HTMLElement>('[data-tilt]'), e);
-      magnet(t.closest<HTMLElement>('.btn'), e);
+      magnet(t.closest<HTMLElement>('[data-slot="button"]:not([data-variant="link"])'), e);
     };
     /* a tap knocks the letters under the finger */
     const tap = (e: PointerEvent) => {

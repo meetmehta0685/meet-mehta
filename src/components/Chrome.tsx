@@ -1,3 +1,4 @@
+import { IconBrandGithub, IconBrandLinkedin } from '@tabler/icons-react';
 import { CopyEmail } from '@/components/CopyEmail';
 import { Grid } from '@/components/Grid';
 import { Letters } from '@/components/Loose';
@@ -23,8 +24,8 @@ export function Footer() {
       <h2 id="close-h"><Letters text="I’m looking for a full-stack or SDE role." /></h2>
       <p className="close__mail"><a className="link" href={mailto}>{person.email}</a><CopyEmail /></p>
       <ul className="close__links">
-        <li><a className="link" href={person.github}>GitHub</a></li>
-        <li><a className="link" href={person.linkedin}>LinkedIn</a></li>
+        <li><a className="link" href={person.github}><IconBrandGithub className="icon" stroke={1.75} aria-hidden="true" />GitHub</a></li>
+        <li><a className="link" href={person.linkedin}><IconBrandLinkedin className="icon" stroke={1.75} aria-hidden="true" />LinkedIn</a></li>
         {person.resumes.map((r) => <li key={r.href}><a className="link" href={r.href}>{r.name}</a></li>)}
       </ul>
       <Grid />

@@ -1,3 +1,4 @@
+import '@ui-sdk/core/web.css';
 import type { Metadata, Viewport } from 'next';
 import { Hanken_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';

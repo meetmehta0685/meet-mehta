@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { IconArrowUpRight, IconBrandGithub } from '@tabler/icons-react';
+import { Button } from '@ui-sdk/react/button';
 import { Footer, Header } from '@/components/Chrome';
 import { Chunks } from '@/components/Chunks';
 import { Flush, Items, Letters } from '@/components/Loose';
@@ -39,8 +41,8 @@ export default async function Work({ params }: Props) {
             <p className="kind">{p.kind}</p>
             <p className="work__lead">{p.lead}</p>
             <p className="actions">
-              {p.live && <a className="btn" href={p.live}>Open live site</a>}
-              <a className={p.live ? 'btn btn--line' : 'btn'} href={p.code}>Read the code</a>
+              {p.live && <Button render={<a href={p.live} />}>Open live site<IconArrowUpRight className="icon" stroke={1.75} aria-hidden="true" /></Button>}
+              <Button data-variant={p.live ? 'outline' : undefined} render={<a href={p.code} />}><IconBrandGithub className="icon" stroke={1.75} aria-hidden="true" />Read the code</Button>
             </p>
           </div>
           <Stage p={p} />
