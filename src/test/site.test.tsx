@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/react/agent';
 import { expect, test } from 'vitest';
@@ -82,7 +82,7 @@ test('the résumé switch marks this version and the PDF downloads', async () =>
 });
 
 test('an agent can find every control by name and press it', async () => {
-  render(<><Header /><Stage label="A picture" text="What it shows"><span className="pic" /></Stage><SendLine /><Outage /><Footer /></>);
+  render(<><Header /><Stage slug="clipsync" label="A picture" text="What it shows" /><SendLine /><Outage /><Footer /></>);
   const seen = agent.snapshot().filter((e) => !e.offPage && e.component !== 'more' && e.component !== 'closed');
   for (const e of seen) expect(e.label, `${e.component} ${e.ref} has no name`).toBeTruthy();
   const labels = seen.map((e) => e.label);
@@ -91,5 +91,10 @@ test('an agent can find every control by name and press it', async () => {
     const result = await agent.act({ steps: [{ ref: 'Play', action: 'press' }] });
     expect(result.ok, result.error?.message).toBe(true);
   });
-  expect(document.querySelector('.pic')!.hasAttribute('data-play')).toBe(true);
+  expect(await screen.findByRole('button', { name: 'Stop' })).toBeTruthy();
+  await waitFor(() => expect(document.querySelector('.stage__live .ss-stage')).toBeTruthy());
+  expect(document.querySelector('.stage__live')!.closest('[aria-hidden="true"]')).toBeTruthy();
+  await userEvent.click(screen.getByRole('button', { name: 'Stop' }));
+  expect(document.querySelector('.stage__live')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy();
 });

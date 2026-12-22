@@ -4,7 +4,7 @@ import { Footer, Header } from '@/components/Chrome';
 import { Flush } from '@/components/Flush';
 import { Index } from '@/components/Index';
 import { internship, person, projects, skills } from '@/data/site';
-import { Picture } from '@/pictures';
+import { Picture } from '@/demos/Picture';
 
 export default function Home() {
   return (
@@ -33,7 +33,7 @@ export default function Home() {
             {projects.map((p, i) => (
               <li key={p.slug} data-tile={p.slug} data-on={i ? undefined : ''} suppressHydrationWarning>
                 <a href={`/work/${p.slug}/`}>
-                  <Picture slug={p.slug} named lazy />
+                  <Picture slug={p.slug} at="home" named lazy />
                   <h3>{p.name}</h3>
                   <span className="index__line">{p.line}</span>
                 </a>

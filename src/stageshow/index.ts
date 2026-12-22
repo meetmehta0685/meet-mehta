@@ -1,0 +1,22 @@
+// The parts of the kit the demos use. The whole kit: github.com/benjitaylor/skills
+export type { Act } from './act';
+export type { Script } from './act';
+export { Badge } from './controls/Badge';
+export { Button } from './controls/Button';
+export { Segmented } from './controls/Segmented';
+export type { Layout } from './looks';
+export type { Point } from './measure';
+export type { Rect } from './measure';
+export { Collapse } from './motion/Collapse';
+export { Connector } from './motion/Connector';
+export { Count } from './motion/Count';
+export { Popover } from './motion/Popover';
+export { Roll } from './motion/Roll';
+export { Swap } from './motion/Swap';
+export { Phone } from './phone';
+export { Stage } from './stage';
+export type { StageProps } from './stage';
+export { Caret } from './window';
+export { Prompt } from './window';
+export { Text } from './window';
+export { Window } from './window';

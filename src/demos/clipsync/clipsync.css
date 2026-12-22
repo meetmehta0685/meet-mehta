@@ -1,0 +1,119 @@
+.demo--clipsync {
+  .mac {
+    position: absolute;
+    top: 32px;
+    left: 32px;
+    width: 476px;
+    height: 560px;
+    box-shadow: var(--ss-shadow-hero);
+  }
+  .mac .ss-window__body { background: #fff; }
+  .doc {
+    padding: 20px 22px;
+    color: #2b2d33;
+    font-size: 16px;
+    line-height: 30px;
+    white-space: nowrap;
+  }
+  .doc-head { color: #111318; font-weight: 650; }
+  .doc-head:not(:first-child) { margin-top: 18px; }
+  .edge { display: inline-block; width: 0; height: 1em; vertical-align: -0.12em; }
+  .selected { padding-block: 3px; background: #b3d7ff; }
+
+  .ss-keys[data-at='bottom-left'] { top: 166px; bottom: auto; left: 192px; }
+
+  .phone { position: absolute; top: 72px; right: 32px; }
+
+  /* The app's own light theme, from web/app/globals.css. Sizes are in phone points. */
+  .book {
+    --ink: #1e3687;
+    --ink-soft: #46578f;
+    --paper: #f2f4f5;
+    --paper-pressed: #e4e9ee;
+    --red: #b8232f;
+    --rule: #c5d0e4;
+    --text: 19.5px;
+    --meta: 16px;
+    color: var(--ink);
+    font-size: var(--text);
+    line-height: 1.45;
+  }
+  .masthead {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 70px;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--rule);
+    white-space: nowrap;
+  }
+  .wordmark { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  .status { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; color: var(--ink-soft); font-size: 15.5px; }
+  .status i { width: 8px; height: 8px; border-radius: 50%; background: #1f8a4c; }
+  .settings { flex: none; }
+
+  .leaf { position: relative; border-bottom: 2px dashed var(--rule); }
+  .leaf-body { padding: 14px 18px 16px; transition: background-color 140ms ease-out; }
+  .leaf[data-touch] .leaf-body { background: var(--paper-pressed); }
+  .leaf-meta { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; color: var(--ink-soft); font-size: var(--meta); white-space: nowrap; }
+  .leaf-no { color: var(--red); font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+  .leaf-age { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .leaf-text { white-space: nowrap; }
+  .leaf-text[data-link] { text-decoration: underline; text-decoration-color: var(--rule); }
+
+  .fresh[data-open] .leaf-body { animation: clipsync-impress 520ms cubic-bezier(0.16, 1, 0.3, 1) 180ms backwards; }
+  .fresh.ss-collapse[data-open] { transition: grid-template-rows 0.5s cubic-bezier(0.45, 0, 0.2, 1), opacity 0.3s ease 0.18s; }
+  .stamp {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    padding: 2px 9px;
+    border: 2px solid var(--red);
+    border-radius: 6px;
+    background: var(--paper);
+    color: var(--red);
+    font-size: var(--meta);
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    transform: rotate(-7deg);
+    animation: clipsync-stamp 120ms steps(2, end);
+  }
+  .finger {
+    position: absolute;
+    top: 50%;
+    left: 70%;
+    width: 48px;
+    height: 48px;
+    margin: -24px;
+    border-radius: 50%;
+    background: rgb(118 118 128 / 0.3);
+    opacity: 0;
+    transform: scale(0.7);
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+  .leaf[data-touch] .finger { opacity: 1; transform: scale(1); }
+
+  .ss-stage[data-layout='compact'] {
+    .mac { top: 16px; left: 16px; width: 420px; height: 330px; }
+    .ss-keys[data-at='bottom-left'] { top: 76px; left: 238px; }
+    .doc { padding: 10px 16px; font-size: 13px; line-height: 23px; }
+    .doc-head:not(:first-child) { margin-top: 12px; }
+    .phone { top: 118px; right: 16px; }
+    .book { --text: 22px; --meta: 19.5px; }
+    .finger { left: 74%; }
+    .masthead { height: 56px; }
+    .wordmark { font-size: 23px; }
+    .status { font-size: 19.5px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .leaf-body, .stamp { animation: none !important; }
+  }
+}
+
+@keyframes clipsync-impress {
+  from { filter: blur(2.5px); opacity: 0.45; transform: translateY(-3px); }
+}
+@keyframes clipsync-stamp {
+  from { transform: rotate(-7deg) scale(1.35); opacity: 0.4; }
+}

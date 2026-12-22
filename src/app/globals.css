@@ -227,6 +227,14 @@ button, [data-slot="button"], .bar a { user-select: none; -webkit-user-select: n
 .work__text .actions { margin-top: var(--s2); }
 .stage { grid-column: 6 / -1; }
 .stage figcaption { display: flex; align-items: center; justify-content: space-between; gap: var(--s3) var(--s5); margin-top: var(--s3); color: var(--muted); }
+.pic { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 3; border-radius: var(--r3); background: var(--tint); user-select: none; -webkit-user-select: none; }
+.pic picture { position: absolute; inset: 0; }
+.pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* the demo, over its own last frame */
+.stage__view { position: relative; }
+.stage__live { position: absolute; inset: 0; overflow: hidden; border-radius: var(--r3); }
+@media (prefers-reduced-motion: no-preference) { .stage__live { animation: live-in var(--base) ease; } }
+@keyframes live-in { from { opacity: 0; } }
 .steps { counter-reset: step; display: grid; gap: var(--s4); }
 .steps li { counter-increment: step; display: grid; grid-template-columns: 2.25rem 1fr; }
 .steps li::before { content: counter(step); font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -252,7 +260,7 @@ button, [data-slot="button"], .bar a { user-select: none; -webkit-user-select: n
 .send dl { margin-top: var(--s5); border-radius: var(--r3); overflow: hidden; background: var(--tint); color: var(--deep); }
 .send dl > div { display: grid; align-content: start; gap: var(--s1); padding: var(--s4) var(--s5); }
 .send dd { max-width: none; overflow-wrap: anywhere; }
-.send dd > span { opacity: .7; }
+.send dd > span { opacity: .8; }
 .send__relay { min-height: 7.5rem; }
 .send__relay code { font: 400 var(--t5) ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 .send__there { min-height: 5.5rem; transition: background-color var(--base) ease, color var(--base) ease; }
@@ -271,6 +279,7 @@ button, [data-slot="button"], .bar a { user-select: none; -webkit-user-select: n
 .outage li:not([data-status="200"]) b { text-decoration: underline 2px; text-underline-offset: .25em; }
 .outage__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4) var(--s5); margin-top: var(--s4); }
 .outage__row p { flex: 1 1 18rem; min-height: 3.5rem; color: var(--muted); }
+@keyframes from-left { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes tile-in { from { opacity: 0; } }
 
 /* contact: the address is the last thing on the page and as wide as it */

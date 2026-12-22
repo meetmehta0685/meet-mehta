@@ -1,0 +1,2 @@
+/* The ground is the project's own tint, from globals.css. */
+.demo .ss-stage { overflow: hidden; border-radius: 0; background: var(--tint); }

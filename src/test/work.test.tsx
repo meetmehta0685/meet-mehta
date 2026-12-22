@@ -30,7 +30,8 @@ test('the home page links each project once, with its picture already in the pag
   for (const [i, p] of projects.entries()) {
     const link = section.getByRole('link', { name: new RegExp(`^${NAMES[i]}`) });
     expect(link.getAttribute('href')).toBe(`/work/${p.slug}/`);
-    expect(link.querySelector('.pic')!.textContent, p.slug).toBeTruthy();
+    for (const file of [...link.querySelectorAll('source, img')].flatMap((x) => x.getAttribute('srcset')!.split(', '))) expect(existsSync(`public${file.split(' ')[0]}`), file).toBe(true);
+    expect(link.querySelector('.pic img')!.getAttribute('src')).toContain(p.slug);
   }
   expect(section.getByRole('link', { name: 'More on GitHub' }).getAttribute('href')).toBe('https://github.com/meetmehta0685');
 });

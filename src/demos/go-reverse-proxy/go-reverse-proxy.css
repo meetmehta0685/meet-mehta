@@ -1,0 +1,58 @@
+.demo--go-reverse-proxy {
+  .rp {
+    --ss-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+    --ss-term-path: #a08fa8;
+    --ss-term-sigil: #a08fa8;
+    --ss-shadow-hero: 0 1px 2px rgb(69 32 73 / 0.2), 0 10px 24px -8px rgb(69 32 73 / 0.35);
+    --size: 13px;
+    --row: 18px;
+    position: absolute;
+    inset: 0;
+  }
+
+  .rp .ss-window { position: absolute; --ss-term-bg: #211824; }
+
+  .rp .ss-term {
+    display: block;
+    margin-top: 2px;
+    padding: 0 16px;
+    color: #ded5e1;
+    font-size: var(--size);
+    line-height: var(--row);
+  }
+
+  .rp .ss-term__line, .rp .rp-line { height: var(--row); margin: 0; white-space: pre; }
+  .rp .ss-term__sigil { display: inline-block; width: 1ch; margin: 0 1ch; }
+  .rp .ss-term__caret { height: 1.15em; margin: 0; }
+
+  .rp-line { opacity: 0; transition: opacity 0.14s linear calc(var(--at, 0) * 22ms); }
+  .rp-line[data-on] { opacity: 1; }
+  .rp-wait { position: absolute; }
+  .rp-line b { font-weight: 600; color: #fff; }
+  .rp-key { color: #a08fa8; }
+
+  /* The mark is its own layer, so the letters stay on the character grid. */
+  .rp-id { position: relative; z-index: 0; transition: color 0.1s; }
+  .rp-id::before { content: ''; position: absolute; inset: -1px -2px; z-index: -1; border-radius: 4px; background: #cfa2dc; opacity: 0; transition: opacity 0.1s; }
+  .rp-id[data-on] { color: #211824; }
+  .rp-id[data-on]::before { opacity: 1; }
+  .rp-proxy .rp-id::before { inset: -1px 0; }
+
+  .rp-client { left: 24px; top: 24px; width: 308px; height: 520px; }
+  .rp .ss-term__title { color: #a08fa8; }
+  .rp-server { left: 348px; top: 24px; width: 268px; height: 520px; }
+
+  .rp .rp-proxy { --size: 15px; --row: 20px; --from: 0; --to: 8; --ss-term-bg: #2b1f2f; left: 56px; top: 214px; width: 528px; height: 310px; }
+  /* A terminal scrolls by whole rows, in time with the lines being printed. */
+  .rp-scroll { transform: translateY(calc(var(--from) * var(--row) * -1)); }
+  .rp-scroll[data-logged] { transform: translateY(calc(var(--to) * var(--row) * -1)); transition: transform 0.176s steps(8) 0.044s; }
+  .rp-scroll .rp-line:last-child { transform: translateY(calc(var(--row) * -10)); }
+  .rp-scroll[data-logged] .rp-line:last-child { transform: none; transition: transform 0.22s steps(10); }
+
+  .rp[data-layout='compact'] {
+    --size: 11.5px;
+    --row: 16px;
+    .rp-client { left: 16px; top: 12px; width: 328px; height: 300px; }
+    .rp-proxy { --size: 11.5px; --row: 16px; --from: 4; --to: 12; left: 76px; top: 150px; width: 330px; height: 200px; }
+  }
+}

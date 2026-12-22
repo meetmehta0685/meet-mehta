@@ -9,7 +9,7 @@ import { SendLine } from '@/components/SendLine';
 import { Shot } from '@/components/Shot';
 import { NextPicture, Stage } from '@/components/Stage';
 import { projects } from '@/data/site';
-import { Picture } from '@/pictures';
+import { Picture } from '@/demos/Picture';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -48,7 +48,7 @@ export default async function Work({ params }: Props) {
             </div>
             {p.signIn && <p className="note">{p.signIn}</p>}
           </div>
-          <Stage label={`${p.name}, as an illustration`} text={p.picture}><Picture slug={p.slug} named /></Stage>
+          <Stage key={p.slug} slug={p.slug} label={`${p.name}, as an illustration`} text={p.picture} />
         </section>
 
         <section className="wrap grid split" aria-labelledby="steps-h">
@@ -84,7 +84,7 @@ export default async function Work({ params }: Props) {
 
         <a className="wrap grid next" data-tile={next.slug} href={`/work/${next.slug}/`}>
           <span className="next__text"><span>Next project</span><b><Flush>{next.name}</Flush></b><span>{next.line}</span></span>
-          <NextPicture slug={next.slug}><Picture slug={next.slug} lazy /></NextPicture>
+          <NextPicture slug={next.slug}><Picture slug={next.slug} at="small" lazy /></NextPicture>
         </a>
       </main>
       <Footer />

@@ -48,7 +48,6 @@ export function Index({ children }: { children: ReactNode }) {
         layers.forEach((l, i) => { for (const m of l.moves) m.updatePlaybackRate(i > under ? -1 : 1), m.play(); });
         return;
       }
-      pic.removeAttribute('data-play');
       const timing = { duration: SWAP_MS, easing: 'cubic-bezier(.32, .72, 0, 1)', fill: 'both' } as const;
       const moves = [
         pic.animate({ clipPath: [down ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)', 'inset(0 0 0 0)'] }, timing),
@@ -57,12 +56,11 @@ export function Index({ children }: { children: ReactNode }) {
       const layer: Layer = { pic, moves };
       layers.push(layer);
       settle();
-      pic.setAttribute('data-play', '');
       moves[0]!.onfinish = () => {
         const at = layers.indexOf(layer);
         if (at < 0) return;
-        if (moves[0]!.playbackRate < 0) { layers.splice(at, 1); drop(layer); pic.removeAttribute('data-play'); } else {
-          layers.splice(0, at).forEach((l) => { drop(l); l.pic.removeAttribute('data-play'); });
+        if (moves[0]!.playbackRate < 0) { layers.splice(at, 1); drop(layer); } else {
+          layers.splice(0, at).forEach(drop);
           for (const m of moves) m.cancel();
           layer.moves = [];
         }
