@@ -17,7 +17,7 @@ import vercel from '../../vercel.json';
 vi.mock('next/font/google', () => ({ Hanken_Grotesk: () => ({ variable: '' }) }));
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
-const NAMES = ['ClipSync', 'PrepRoom', 'Food Rescue Network', 'Go Reverse Proxy', 'IELTSPrep AI', 'ResQRoute', 'AurumQMS'];
+const NAMES = ['ClipSync', 'PrepRoom', 'Food Rescue Network', 'Go Reverse Proxy', 'IELTSPrep AI', 'ResQRoute', 'AurumQMS', 'Nine O’Clock Quiz'];
 const spoken = () => screen.getByRole('status').textContent;
 const work = async (slug: string) => render(await Work({ params: Promise.resolve({ slug }) }));
 /* jsdom has no layout, so the tests say which kind of screen it is */
@@ -166,7 +166,7 @@ test('every project page has its steps, code, limits, share picture and place in
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent).slice(-3, -1)).toEqual(['Code to read first', 'Known limits']);
     expect(screen.getByRole('link', { name: 'Read the code' }).getAttribute('href')).toBe(p.code);
     expect(!!screen.queryByRole('link', { name: 'Open live site' })).toBe(!!p.live);
-    expect(screen.getByRole('link', { name: /^Next project/ }).getAttribute('href')).toBe(`/work/${projects[(i + 1) % 7]!.slug}/`);
+    expect(screen.getByRole('link', { name: /^Next project/ }).getAttribute('href')).toBe(`/work/${projects[(i + 1) % projects.length]!.slug}/`);
     expect(existsSync(`public/share/${p.slug}.jpg`), p.slug).toBe(true);
     expect(sitemap().some((s) => s.url.endsWith(`/work/${p.slug}/`)), p.slug).toBe(true);
     unmount();

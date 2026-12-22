@@ -27,7 +27,7 @@ export default function Home() {
         <section className="wrap part" id="projects" aria-labelledby="projects-h">
           <div className="part__top">
             <h2 id="projects-h"><Flush>Projects</Flush></h2>
-            <p>Seven projects, all built by me. The code for each is on GitHub.</p>
+            <p>Eight projects, all built by me. The code for each is on GitHub.</p>
           </div>
           <Index>
             {projects.map((p, i) => (

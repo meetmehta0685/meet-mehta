@@ -9,4 +9,5 @@ export const demos: Record<string, () => Promise<{ default: ComponentType }>> = 
   'ieltsprep-ai': () => import('./ieltsprep-ai'),
   resqroute: () => import('./resqroute'),
   'aurum-qms': () => import('./aurum-qms'),
+  'nine-oclock-quiz': () => import('./nine-oclock-quiz'),
 };

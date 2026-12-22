@@ -11,7 +11,7 @@ const RETURN = `(()=>{const n=window.navigation?.activation,s=((n?.from?.url||do
 
 type Layer = { pic: HTMLElement; moves: Animation[] };
 
-/* The seven projects. Every picture sits in its own link and arrives with the page. With a mouse they share one place
+/* The projects. Every picture sits in its own link and arrives with the page. With a mouse they share one place
    beside the list, and the one pointed at or focused is uncovered over the last. Anywhere else each is shown in its row.
 
    A picture opens over the ones already there, which stay until it covers them, so there is always something to see.

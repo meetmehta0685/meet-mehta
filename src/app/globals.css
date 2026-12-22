@@ -71,6 +71,7 @@
 [data-tile="ieltsprep-ai"] { --tint: #d8ecdf; --deep: #0c2b1f; --mark: #0f7a57; }
 [data-tile="resqroute"] { --tint: #e3eae7; --deep: #16242b; --mark: #ed5b3b; }
 [data-tile="aurum-qms"] { --tint: #d6e6fb; --deep: #12294f; --mark: #2f62e0; }
+[data-tile="nine-oclock-quiz"] { --tint: #f6dfe0; --deep: #4a121d; --mark: #c2304a; }
 
 /* pages: a picture that is on both is one solid thing that moves. The old copy is not faded into the new one */
 @view-transition { navigation: auto; }
@@ -194,7 +195,7 @@ button, [data-slot="button"], .bar a { user-select: none; -webkit-user-select: n
   @media not (any-pointer: coarse) {
     .index { --stage: calc((var(--width) + var(--gutter)) * 7 / 12 - var(--gutter)); position: relative; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: 0; width: calc(var(--width) - var(--stage)); min-height: calc(var(--stage) * .75); }
     .index li { display: grid; }
-    .index a { position: static; display: grid; align-content: center; padding: var(--s1) var(--s5) var(--s1) 0; border-radius: var(--r2); }
+    .index a { position: static; display: grid; align-content: center; padding: 2px var(--s5) 2px 0; border-radius: var(--r2); }
     .index h3 { margin: 0; font: 600 var(--t4) var(--sans); letter-spacing: -.01em; }
     .index__line { font: 400 var(--t5) var(--sans); }
     .index :is(h3, .index__line) { position: relative; z-index: 1; transition: color 220ms var(--move); }
@@ -205,7 +206,7 @@ button, [data-slot="button"], .bar a { user-select: none; -webkit-user-select: n
     .index [data-on] .pic, .index .pic[data-layer] { visibility: visible; }
     .index li:not([data-on]) .pic { view-transition-name: none !important; }
     /* the row's own tab: the same colour as the picture, and it slides to the row while the picture opens */
-    .index::before { content: ''; position: absolute; top: 0; left: calc(-1 * var(--s4)); right: 0; height: calc(100% / 7); border-radius: var(--r2) 0 0 var(--r2); background: var(--tint); transform: translateY(calc(var(--at, 0) * 100%)); transition: transform 220ms var(--move), background-color 220ms var(--move); }
+    .index::before { content: ''; position: absolute; top: 0; left: calc(-1 * var(--s4)); right: 0; height: calc(100% / 8); border-radius: var(--r2) 0 0 var(--r2); background: var(--tint); transform: translateY(calc(var(--at, 0) * 100%)); transition: transform 220ms var(--move), background-color 220ms var(--move); }
     .index[data-instant]::before { transition: none; }
   }
 }

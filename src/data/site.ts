@@ -247,6 +247,36 @@ export const projects: Project[] = [
       'The discharge PDF is one page and lists up to eight lab reports and ten medicines.',
     ],
   },
+  {
+    slug: 'nine-oclock-quiz',
+    name: 'Nine O’Clock Quiz',
+    kind: 'Live quiz game',
+    line: 'A live quiz that everyone answers at once',
+    purpose: 'Everyone gets the question at the same moment and has ten seconds to answer it on their phone.',
+    picture: 'A player taps Mars, the time runs out, and the points take them to first place.',
+    live: 'https://live-quiz-orcin.vercel.app/',
+    code: 'https://github.com/meetmehta0685/LIVE-QUIZ',
+    steps: [
+      'The host types a topic or uploads a chapter. AI drafts the questions, and the host edits them before the game.',
+      'Players scan a QR code and type a name. Nobody needs an account.',
+      'Each question is sent out early with a start time, so every phone shows it at the same moment.',
+      'After ten seconds the server closes the question. It counts each player’s first answer and refuses repeats.',
+      'A right answer scores more when it is faster. A player who loses the connection comes back to the same score and question.',
+    ],
+    shot: { src: '/shots/quiz.webp', alt: 'Nine O’Clock Quiz host screen after a question, with the right answer, the count for each option and the leaderboard' },
+    read: [
+      { path: 'server/src/store/RedisStore.ts', what: 'How an answer is checked and scored in one step' },
+      { path: 'server/src/engine/QuizEngine.ts', what: 'The rules of the game' },
+      { path: 'server/test/engine.test.ts', what: 'Tests that run on both the memory store and Redis' },
+      { path: 'server/scripts/loadtest.ts', what: 'A test with hundreds of players answering at once' },
+    ],
+    stack: ['TypeScript', 'React', 'Node.js', 'Socket.IO', 'Redis', 'PostgreSQL', 'OpenRouter'],
+    limits: [
+      'The live site runs on one server and keeps games in memory, so a restart ends any game in progress.',
+      'Questions reach phones 1.5 seconds early. Early answers are refused, but a changed app could read them in that time.',
+      'The questions come from free AI models, which can be slow or wrong. The host has to check them.',
+    ],
+  },
 ];
 
 /* As listed on the SDE résumé. The full-stack one has its own list. */
