@@ -103,6 +103,11 @@ test('the résumé switch marks this version and the PDF downloads', async () =>
   expect(pdf.hasAttribute('download')).toBe(true);
 });
 
+test('both résumés name the food project as the site does, with no space inside a word', async () => {
+  render(await Resume({ version: 0 }));
+  expect(screen.getAllByRole('heading', { name: 'Food Rescue Network: Food Redistribution Platform', hidden: true })).toHaveLength(2);
+});
+
 test('the résumé switch changes the words, the PDF, the address and the title without leaving the page', async () => {
   const user = userEvent.setup(), before = history.length;
   history.replaceState(null, '', '/resume/');

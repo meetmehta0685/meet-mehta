@@ -65,7 +65,8 @@ function join2(into: Bit[], more: Run[], known: Set<string>) {
     if (last) {
       const before = last.text.match(/([a-z]+)-$/i)?.[1]?.toLowerCase(), after = r.text.match(/^[a-z]+/i)?.[0].toLowerCase();
       if (i === 0 && before && after) { if (!known.has(before) || !known.has(after)) last.text = last.text.slice(0, -1); }
-      else if (!/\s$/.test(last.text) && !/^\s/.test(r.text)) gap = ' ';
+      /* a change of font inside a word is not a space */
+      else if (!/\s$/.test(last.text) && !/^\s/.test(r.text) && !(i > 0 && r.x - more[i - 1]!.end < 1)) gap = ' ';
     }
     if (last && last.href === r.href) last.text += gap + r.text;
     else { if (last && gap) last.text += gap; into.push({ text: r.text, href: r.href }); }
