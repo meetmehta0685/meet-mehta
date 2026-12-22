@@ -103,6 +103,18 @@ test('the résumé switch marks this version and the PDF downloads', async () =>
   expect(pdf.hasAttribute('download')).toBe(true);
 });
 
+test('the résumé switch changes the words, the PDF, the address and the title without leaving the page', async () => {
+  const user = userEvent.setup(), before = history.length;
+  history.replaceState(null, '', '/resume/');
+  render(await Resume({ version: 0 }));
+  const other = within(screen.getByRole('navigation', { name: 'Résumé version' })).getByRole('link', { name: 'SDE résumé' });
+  await user.click(other);
+  expect(other.getAttribute('aria-current')).toBe('page');
+  expect(screen.getByRole('link', { name: 'Download PDF' }).getAttribute('href')).toBe('/Meet_Mehta_SDE.pdf');
+  expect([location.pathname, document.title, history.length]).toEqual(['/resume/sde/', 'SDE résumé: Meet Mehta', before]);
+  expect(screen.getAllByRole('heading', { name: 'Summary' })).toHaveLength(1);
+});
+
 test('an agent can find every control by name and press it', async () => {
   render(<><Header /><Stage slug="clipsync" label="A picture" text="What it shows" /><SendLine /><Outage /><Footer /></>);
   const seen = agent.snapshot().filter((e) => !e.offPage && e.component !== 'more' && e.component !== 'closed');

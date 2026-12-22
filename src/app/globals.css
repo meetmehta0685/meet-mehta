@@ -350,9 +350,12 @@ button, [data-slot="button"], .bar a { user-select: none; -webkit-user-select: n
 .resume { padding-top: var(--s6); }
 .resume__bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s4); margin-top: var(--s5); }
 .switch { display: flex; padding: var(--s1); border-radius: var(--r2); background: var(--wash); }
-.switch [data-slot="navigation-menu-list"] { gap: 0; }
-.switch a { display: grid; place-items: center; height: auto; min-height: 44px; padding-inline: var(--s4); border-radius: calc(var(--r2) - var(--s1)); color: var(--muted); font: inherit; font-weight: 500; text-decoration: none; transition: color var(--fast) ease; }
-.switch [data-current] { box-shadow: none; background: var(--ground); color: var(--text); view-transition-name: version; }
+/* equal halves, so the marked one is a half that slides under the words and never stretches them */
+.switch [data-slot="navigation-menu-list"] { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.switch [data-slot="navigation-menu-list"]::before { content: ''; position: absolute; inset: 0 50% 0 0; border-radius: calc(var(--r2) - var(--s1)); background: var(--ground); transition: transform var(--slow) var(--move); }
+.switch[data-at="1"] [data-slot="navigation-menu-list"]::before { transform: translateX(100%); }
+.switch a { position: relative; display: grid; place-items: center; height: auto; min-height: 44px; padding-inline: var(--s4); border-radius: calc(var(--r2) - var(--s1)); color: var(--muted); font: inherit; font-weight: 500; text-decoration: none; transition: color var(--fast) ease; }
+.switch [data-current] { box-shadow: none; background: none; color: var(--text); }
 .row { row-gap: var(--s4); margin-top: var(--s7); padding-top: var(--s6); border-top: 1px solid var(--line); }
 .row h2 { grid-column: span 5; align-self: start; font: 600 var(--t3) var(--sans); letter-spacing: -.02em; }
 .row > :last-child { grid-column: 6 / -1; }
