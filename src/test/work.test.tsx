@@ -1,0 +1,174 @@
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { existsSync } from 'node:fs';
+import { afterEach, expect, test, vi } from 'vitest';
+import { metadata } from '@/app/layout';
+import NotFound from '@/app/not-found';
+import Home from '@/app/page';
+import sitemap from '@/app/sitemap';
+import Work from '@/app/work/[slug]/page';
+import { mailto } from '@/components/Chrome';
+import { CopyEmail } from '@/components/CopyEmail';
+import { Outage } from '@/components/Outage';
+import { SendLine } from '@/components/SendLine';
+import { internship, projects } from '@/data/site';
+import vercel from '../../vercel.json';
+
+vi.mock('next/font/google', () => ({ Hanken_Grotesk: () => ({ variable: '' }) }));
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+const NAMES = ['ClipSync', 'PrepRoom', 'Food Rescue Network', 'Go Reverse Proxy', 'IELTSPrep AI', 'ResQRoute', 'AurumQMS'];
+const spoken = () => screen.getByRole('status').textContent;
+const work = async (slug: string) => render(await Work({ params: Promise.resolve({ slug }) }));
+/* jsdom has no layout, so the tests say which kind of screen it is */
+const media = (yes: (query: string) => boolean) => vi.stubGlobal('matchMedia', (query: string) => ({ media: query, matches: yes(query), addEventListener() {}, removeEventListener() {} }));
+
+test('the home page links each project once, with its picture already in the page', () => {
+  render(<Home />);
+  const section = within(screen.getByRole('region', { name: 'Projects' }));
+  expect(section.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(NAMES);
+  for (const [i, p] of projects.entries()) {
+    const link = section.getByRole('link', { name: new RegExp(`^${NAMES[i]}`) });
+    expect(link.getAttribute('href')).toBe(`/work/${p.slug}/`);
+    expect(link.querySelector('.pic')!.textContent, p.slug).toBeTruthy();
+  }
+  expect(section.getByRole('link', { name: 'More on GitHub' }).getAttribute('href')).toBe('https://github.com/meetmehta0685');
+});
+
+const shown = () => [...document.querySelectorAll('.index [data-on] h3')].map((h) => h.textContent);
+const point = (name: string) => fireEvent(screen.getByRole('heading', { name }), new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+
+test('pointing waits a moment for the first picture, then changes at once from row to row', async () => {
+  vi.useFakeTimers();
+  render(<Home />);
+  expect(shown()).toEqual(['ClipSync']);
+  point('ResQRoute');
+  expect(shown()).toEqual(['ClipSync']);
+  await act(async () => { await vi.advanceTimersByTimeAsync(130); });
+  expect(shown()).toEqual(['ResQRoute']);
+  point('PrepRoom');
+  expect(shown()).toEqual(['PrepRoom']);
+});
+
+test('a finger never changes the picture', async () => {
+  vi.useFakeTimers();
+  render(<Home />);
+  fireEvent(screen.getByRole('heading', { name: 'ResQRoute' }), new PointerEvent('pointerover', { bubbles: true, pointerType: 'touch' }));
+  await act(async () => { await vi.advanceTimersByTimeAsync(300); });
+  expect(shown()).toEqual(['ClipSync']);
+});
+
+test('a picture opens over the last one, and going back closes it again', () => {
+  vi.useFakeTimers();
+  media((q) => q.includes('min-width: 960px'));
+  const made: { rate: number; onfinish?: () => void }[] = [];
+  vi.stubGlobal('PointerEvent', PointerEvent);
+  Element.prototype.animate = function () {
+    const a = { rate: 1, get playbackRate() { return this.rate; }, updatePlaybackRate(r: number) { this.rate = r; }, play() {}, cancel() {} };
+    made.push(a);
+    return a as unknown as Animation;
+  };
+  render(<Home />);
+  const visible = () => [...document.querySelectorAll<HTMLElement>('.index .pic[data-layer]')].map((p) => p.dataset.tile);
+  point('PrepRoom'); act(() => { vi.advanceTimersByTime(130); });
+  expect(visible()).toEqual(['clipsync', 'preproom']);
+  point('ClipSync');
+  expect(made[0]!.rate).toBe(-1);
+  expect(visible()).toEqual(['clipsync', 'preproom']);
+  made[0]!.onfinish!();
+  expect(visible()).toEqual(['clipsync']);
+  point('AurumQMS'); point('ResQRoute');
+  expect(visible()).toEqual(['clipsync', 'resqroute', 'aurum-qms']);
+  made.at(-2)!.onfinish!();
+  expect(visible()).toEqual(['resqroute']);
+});
+
+test('the internship date is one value', () => {
+  render(<Home />);
+  expect(`${metadata.description}`).toContain(internship.from);
+  expect(decodeURIComponent(mailto)).toContain(`Internship from ${internship.from}`);
+  expect(screen.getByRole('contentinfo').textContent).toContain(`internship from ${internship.from}`);
+});
+
+test('a line is really encrypted on the way, and the empty line is refused', async () => {
+  const user = userEvent.setup();
+  render(<SendLine />);
+  const field = screen.getByRole('textbox', { name: 'On laptop 1' });
+  await user.clear(field);
+  await user.type(field, 'नमस्ते from laptop 1{Enter}');
+  await waitFor(() => expect(spoken()).toBe('Laptop 2 has the line, decrypted.'), { timeout: 3000 });
+  const relay = document.querySelector('.send__relay code')!.textContent!;
+  /* the text and the cipher's 16-byte seal */
+  expect(atob(relay).length).toBe(new TextEncoder().encode('नमस्ते from laptop 1').length + 16);
+  expect(document.querySelector('.send__there b')!.textContent).toBe('नमस्ते from laptop 1');
+  await user.clear(field);
+  await user.keyboard('{Enter}');
+  expect(spoken()).toBe('Type a line to send.');
+  expect(document.querySelector('.send__there b')).toBeNull();
+});
+
+const statuses = () => within(screen.getByRole('list', { name: 'Request log' })).getAllByRole('listitem').map((l) => l.dataset.status);
+
+test('the proxy refuses requests after five errors, and focus stays on the button', async () => {
+  vi.useFakeTimers();
+  render(<Outage />);
+  const button = screen.getByRole('button', { name: 'Take the server down' });
+  button.focus();
+  fireEvent.click(button);
+  await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+  expect(statuses()).toEqual(['502', '502', '502', '502', '502', '503', '503']);
+  expect(spoken()).toMatch(/^After five errors/);
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Bring it back' }));
+  fireEvent.click(button);
+  await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+  expect(statuses().slice(-3)).toEqual(['200', '200', '200']);
+  expect(document.activeElement).toBe(button);
+});
+
+test('without motion the log is complete at once', () => {
+  media((q) => q.includes('reduce'));
+  render(<Outage />);
+  fireEvent.click(screen.getByRole('button'));
+  expect(statuses()).toHaveLength(7);
+  expect(spoken()).toMatch(/^After five errors/);
+});
+
+test('a blocked clipboard says so and selects the address', async () => {
+  const user = userEvent.setup();
+  vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new DOMException('no', 'NotAllowedError'));
+  render(<CopyEmail href="mailto:x" />);
+  await user.click(screen.getByRole('button', { name: 'Copy email' }));
+  expect(spoken()).toMatch(/blocked the copy/);
+  expect(getSelection()?.toString()).toBe(screen.getByRole('link').textContent);
+});
+
+test('Contact on the 404 page has somewhere to go', () => {
+  const { container } = render(<NotFound />);
+  const href = screen.getByRole('link', { name: 'Contact' }).getAttribute('href')!;
+  expect(container.querySelector(href)).toBeTruthy();
+});
+
+test('each demo is only on its own page', async () => {
+  for (const p of projects) {
+    const { unmount } = await work(p.slug);
+    expect(!!screen.queryByRole('button', { name: 'Send' }), p.slug).toBe(p.slug === 'clipsync');
+    expect(!!screen.queryByRole('button', { name: 'Take the server down' }), p.slug).toBe(p.slug === 'go-reverse-proxy');
+    unmount();
+  }
+});
+
+test('every project page has its steps, code, limits, share picture and place in the sitemap', async () => {
+  for (const [i, p] of projects.entries()) {
+    expect(p.steps.length).toBeGreaterThanOrEqual(3);
+    expect(p.steps.length).toBeLessThanOrEqual(5);
+    const { unmount } = await work(p.slug);
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent).slice(-3, -1)).toEqual(['Code to read first', 'Known limits']);
+    expect(screen.getByRole('link', { name: 'Read the code' }).getAttribute('href')).toBe(p.code);
+    expect(!!screen.queryByRole('link', { name: 'Open live site' })).toBe(!!p.live);
+    expect(screen.getByRole('link', { name: /^Next project/ }).getAttribute('href')).toBe(`/work/${projects[(i + 1) % 7]!.slug}/`);
+    expect(existsSync(`public/share/${p.slug}.jpg`), p.slug).toBe(true);
+    expect(sitemap().some((s) => s.url.endsWith(`/work/${p.slug}/`)), p.slug).toBe(true);
+    unmount();
+  }
+  expect(vercel.redirects.some((r) => r.source.includes('go-reverse-proxy'))).toBe(false);
+});

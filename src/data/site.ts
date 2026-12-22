@@ -1,4 +1,7 @@
-/* Everything the site says about the projects. Edit here; the pages read from this file. */
+/* Everything the site says about Meet and the projects. Edit here; the pages read from this file. */
+
+/* When the internship can start. Every sentence, the page descriptions and the email subject use it. */
+export const internship = { from: 'January 2027', graduates: '2027' };
 
 export const person = {
   name: 'Meet Mehta',
@@ -10,84 +13,51 @@ export const person = {
     { name: 'SDE résumé', short: 'SDE', href: '/resume/sde/', pdf: 'Meet_Mehta_SDE.pdf' },
   ],
   /* The opening portrait: a cut-out with a transparent background, in public/. */
-  photo: { src: '/meet.webp', width: 766, height: 782 },
+  photo: { src: '/meet.webp', srcSet: '/meet-360.webp 360w, /meet-520.webp 520w, /meet.webp 766w', width: 766, height: 782 },
 };
-
-/* What goes wrong and what the real project does about it. Only for the project's own page, where
-   the scene in src/scenes acts it out. */
-export type Fault = { action: string; broken: string; recovered: string };
 
 export type Project = {
   slug: string;
   name: string;
   kind: string;
-  card: string;
-  fault: Fault;
-  lead: string;
+  /* the line in the list on the home page */
+  line: string;
+  /* what it is for, in one sentence */
+  purpose: string;
+  /* what the picture shows, in words */
+  picture: string;
+  signIn?: string;
+  steps: string[];
   /* `marks` are circled in red pen, in pixels of the 1256 by 785 picture. Phones show only the `close` part of it. */
   shot?: { src: string; alt: string; note?: string; marks?: { x: number; y: number }[]; close?: { x: number; y: number; w: number; h: number } };
   live?: string;
   code: string;
-  facts: { label: string; value: string }[];
-  built: { title: string; text: string }[];
+  /* files worth opening first: a path in the repository, and what is in it */
+  read: { path: string; what: string }[];
   stack: string[];
   limits: string[];
 };
 
 export const projects: Project[] = [
   {
-    slug: 'food-rescue-network',
-    name: 'Food Rescue Network',
-    kind: 'Surplus food for NGOs',
-    card: 'Donors report surplus food, the three nearest NGOs are asked, and a volunteer is tracked to the door.',
-    fault: {
-      action: 'Let the offer expire',
-      broken: 'The volunteer never answered, so the offer expired.',
-      recovered: 'The next volunteer is asked, and the donation stays active.',
-    },
-    lead: 'Donors, NGOs and volunteers each get their own flow, from a pin on the map to a pickup confirmed by a one-time code.',
-    shot: { src: '/shots/harvest.webp', alt: 'Food Rescue Network home page showing the five steps of a food pickup' },
-    live: 'https://food-ngo-beta.vercel.app/',
-    code: 'https://github.com/meetmehta0685/food-ngo',
-    facts: [
-      { label: 'User roles', value: '3' },
-      { label: 'NGOs asked', value: '3 nearest' },
-      { label: 'Pickup check', value: 'One-time code' },
-    ],
-    built: [
-      { title: 'Matches the nearest NGOs', text: 'A donation goes to the three closest NGOs, and the first to accept takes it.' },
-      { title: 'Reassigns late volunteers', text: 'Volunteer offers expire. The next volunteer is asked while the donation stays active.' },
-      { title: 'Shares one live timeline', text: 'Donor and NGO follow the same map and a status log that cannot be edited.' },
-      { title: 'Retries missed updates', text: 'Realtime events go out through Ably, and the database keeps each one until it is delivered.' },
-    ],
-    stack: ['Next.js', 'Prisma', 'Neon', 'Auth.js', 'MapLibre', 'Ably'],
-    limits: [
-      'Distance decides the match. Food type and NGO capacity are left to the people involved.',
-      'Expired offers are cleared on the next signed-in request, since there is no separate worker.',
-    ],
-  },
-  {
     slug: 'clipsync',
     name: 'ClipSync',
     kind: 'Encrypted clipboard sync',
-    card: 'Copy on one laptop and paste on another about a second later. The relay in between stores only ciphertext.',
-    fault: {
-      action: 'Cut the direct link',
-      broken: 'The laptops can no longer reach each other directly.',
-      recovered: 'The clip takes the relay instead, still encrypted.',
-    },
-    lead: 'A Go daemon syncs text, images and files between laptops, and a web app brings the same clips to a phone. Clips are encrypted before they leave the device.',
+    line: 'Copy on one laptop, paste on another',
+    purpose: 'Copy text, an image or a file on one laptop and paste it on another about a second later.',
+    picture: 'The relay between two laptops passes on a line it cannot read.',
     code: 'https://github.com/meetmehta0685/Clipboard-Sync',
-    facts: [
-      { label: 'Written in', value: 'Go, Next.js' },
-      { label: 'Sync time', value: 'About a second' },
-      { label: 'Image chunks', value: '256 KiB' },
+    steps: [
+      'You copy something. A Go program on the laptop notices and encrypts it with a key only your own devices have.',
+      'It goes straight to laptops on the same network, and through a relay to everything else.',
+      'The relay stores what it cannot read, so a laptop that was asleep can catch up.',
+      'The other laptop decrypts the clip and puts it on its clipboard. If two copies cross, every device settles on the same one.',
     ],
-    built: [
-      { title: 'Encrypts every clip', text: 'XChaCha20-Poly1305 covers the clip and authenticates its header, so the relay cannot read or splice it.' },
-      { title: 'Connects laptops directly', text: 'Devices on one network find each other with mDNS and talk over Noise IK. A relay covers the rest.' },
-      { title: 'Orders clips the same everywhere', text: 'Lamport clocks settle which copy came last, so every device ends on the same clip.' },
-      { title: 'Recovers lost chunks', text: 'Large images travel in pieces. A simulated test sends 60 chunks, drops 30% and still rebuilds the image.' },
+    read: [
+      { path: 'internal/crypto/crypto.go', what: 'How a clip is encrypted' },
+      { path: 'internal/engine/engine.go', what: 'How devices agree on the latest clip' },
+      { path: 'web/test/vectors.test.ts', what: 'Tests that Go and the browser can read each other’s clips' },
+      { path: '.github/workflows/ci.yml', what: 'The checks that run on every push' },
     ],
     stack: ['Go', 'WebSockets', 'Noise', 'mDNS', 'SQLite', 'Next.js', 'Docker'],
     limits: [
@@ -100,96 +70,110 @@ export const projects: Project[] = [
     slug: 'preproom',
     name: 'PrepRoom',
     kind: 'AI mock interviews',
-    card: 'Five questions built from your résumé and target role, answered in text, voice or code, then a scored report.',
-    fault: {
-      action: 'Take the AI offline',
-      broken: 'The AI service stopped answering mid-interview.',
-      recovered: 'Curated questions take over, so the interview goes on.',
-    },
-    lead: 'Candidates practise with an AI interviewer that reads their résumé and target role, or invite a friend into a private video room.',
-    shot: { src: '/shots/preproom.webp', alt: 'PrepRoom home page with a choice of an AI interviewer or a peer interviewer' },
+    line: 'Mock interviews that follow up on your answers',
+    purpose: 'Practise an interview with an AI that has read your résumé, or with a friend in a private video room.',
+    picture: 'The next question quotes the last answer.',
+    signIn: 'You need a Google account to sign in.',
     live: 'https://prepwithpeers.vercel.app/',
     code: 'https://github.com/meetmehta0685/PrepRoom',
-    facts: [
-      { label: 'Interview tracks', value: '6' },
-      { label: 'Experience levels', value: '3' },
-      { label: 'Scored on', value: '5 dimensions' },
+    steps: [
+      'You choose a track and a level, then add your résumé and the role you want.',
+      'The AI asks five questions, one at a time. Each new one uses your résumé and your earlier answers.',
+      'You type, speak or write code. Speech is turned into text, and the code editor supports five languages.',
+      'You get a report with a score, strengths, gaps and a sample answer for each question.',
     ],
-    built: [
-      { title: 'Adapts each question', text: 'Follow-ups use earlier answers and submitted code as well as the résumé and role.' },
-      { title: 'Takes voice and code', text: 'Groq Whisper transcribes recordings, and Monaco runs the coding questions in five languages.' },
-      { title: 'Scores every answer', text: 'Each question gets strengths, gaps and a benchmark answer. Only the report owner can download the PDF.' },
-      { title: 'Keeps working without AI', text: 'Curated questions and reports take over when the AI service is unavailable.' },
+    shot: { src: '/shots/preproom.webp', alt: 'PrepRoom home page with a choice of an AI interviewer or a peer interviewer' },
+    read: [
+      { path: 'src/lib/ai-interviewer.ts', what: 'How each question and the report are made' },
+      { path: 'tests/ai-interviewer.test.ts', what: 'Tests for the questions and reports' },
     ],
     stack: ['Next.js', 'TypeScript', 'Groq', 'Whisper', 'LiveKit', 'Prisma', 'Neon', 'Auth.js'],
     limits: [
-      'Signing in needs a Google account.',
+      'Code answers are read by the AI. They are not run.',
+      'When the AI service is unavailable, questions come from a fixed list and do not follow your answers.',
       'Each account can hold one live peer meeting at a time.',
-      'A benchmark answer is a strong reference, and other good answers exist.',
     ],
   },
   {
-    slug: 'resqroute',
-    name: 'ResQRoute',
-    kind: 'Emergency route planning',
-    card: 'Compares the fastest road route with one scored for the traffic and urgency you set, then explains the choice.',
-    fault: {
-      action: 'Add heavy traffic',
-      broken: 'Heavy traffic was set, so the fastest route now scores badly.',
-      recovered: 'An alternative with a better score is chosen, even though its normal drive time is longer.',
-    },
-    lead: 'Pick a starting point and an incident, then set the traffic and urgency. ResQRoute draws the fastest route and an emergency route on a real map, side by side.',
-    shot: {
-      src: '/shots/resqroute.webp',
-      alt: 'ResQRoute comparing a normal route and an emergency route on a map of Ahmedabad',
-      note: 'I circled the two model costs. In heavy traffic, the emergency route scores 11 where the normal route scores 16. Lower is better.',
-      marks: [{ x: 1145, y: 324 }, { x: 1145, y: 422 }],
-      close: { x: 926, y: 204, w: 304, h: 240 },
-    },
-    live: 'https://resqroute-flame.vercel.app/',
-    code: 'https://github.com/meetmehta0685/ResQRoute',
-    facts: [
-      { label: 'Routes compared', value: '2' },
-      { label: 'Scoring rules', value: '8' },
-      { label: 'Automated tests', value: '52' },
+    slug: 'food-rescue-network',
+    name: 'Food Rescue Network',
+    kind: 'Surplus food for NGOs',
+    line: 'Offers surplus food to the three nearest NGOs',
+    purpose: 'Gets surplus food from a donor to a nearby NGO, with a volunteer to carry it.',
+    picture: 'Three nearby NGOs are asked, and the first to accept takes the food.',
+    signIn: 'You need an account to use it.',
+    live: 'https://food-ngo-beta.vercel.app/',
+    code: 'https://github.com/meetmehta0685/food-ngo',
+    steps: [
+      'A donor reports the food and puts a pin on the map.',
+      'The three nearest NGOs that serve that spot are asked. The first to accept takes it.',
+      'The nearest free volunteer is offered the trip. If they do not answer in time, the next one is asked.',
+      'The donor gives the volunteer a one-time code, which confirms the pickup.',
+      'Donor and NGO follow the trip on one map and one timeline.',
     ],
-    built: [
-      { title: 'Finds the fastest route', text: 'Dijkstra’s algorithm picks the shortest drive time from the road routes OSRM returns.' },
-      { title: 'Scores traffic and urgency', text: 'Fuzzy rules turn traffic, risk and urgency into a time penalty for each route.' },
-      { title: 'Searches like an ant colony', text: 'Thirty simulated ants search for 80 rounds and settle on the lowest score. The same seed gives the same answer.' },
-      { title: 'Explains its choice', text: 'Drive time, distance and score sit side by side, with the rules that mattered most.' },
+    shot: { src: '/shots/harvest.webp', alt: 'Food Rescue Network home page showing the five steps of a food pickup' },
+    read: [
+      { path: 'lib/matching/match-ngos.ts', what: 'How the three NGOs are chosen, in 34 lines' },
+      { path: 'lib/rescue/service.ts', what: 'Offers, pickup codes and delivery' },
+      { path: 'tests/unit/rescue-status.test.ts', what: 'Tests for the stages of a rescue' },
     ],
-    stack: ['Next.js', 'TypeScript', 'MapLibre', 'OSRM', 'OpenStreetMap', 'Vitest'],
+    stack: ['Next.js', 'Prisma', 'Neon', 'Auth.js', 'MapLibre', 'Ably'],
     limits: [
-      'Traffic is simulated. You set the level, and the app assumes the fastest route is the most congested.',
-      'On the live map the ants choose between a few complete routes. They do not search every road.',
-      'It is a demo on free public map services, not a certified dispatch or navigation system.',
+      'Distance decides the match. Food type and NGO capacity are left to the people involved.',
+      'Expired offers are cleared on the next signed-in request, since there is no separate worker.',
+    ],
+  },
+  {
+    slug: 'go-reverse-proxy',
+    name: 'Go Reverse Proxy',
+    kind: 'Traffic control for a web server',
+    line: 'Forwards, limits and logs requests to a server',
+    purpose: 'Stands in front of a web server, forwards its requests, and gives each one a deadline and an ID.',
+    picture: 'One request ID, seen by the client, in the log and by the server.',
+    code: 'https://github.com/meetmehta0685/ReverseProxy',
+    steps: [
+      'A request comes in and gets an ID, unless it already has one.',
+      'If you set a limit, requests over it get a 429 that says when to try again.',
+      'The rest go on to the server with the ID attached. Each has 15 seconds to finish, unless you set another deadline.',
+      'The answer goes back with the same ID, and the request is written to a JSON log.',
+      'After five errors in a row the proxy stops asking the server for ten seconds, then lets one request through to check.',
+    ],
+    read: [
+      { path: 'internal/proxy/proxy.go', what: 'The path of a request from start to finish' },
+      { path: 'internal/proxy/circuit_breaker.go', what: 'When to stop asking the server, and when to try again' },
+      { path: 'internal/proxy/proxy_test.go', what: 'Tests for forwarding, limits and deadlines' },
+      { path: '.github/workflows/ci.yml', what: 'The checks that run on every push' },
+    ],
+    stack: ['Go', 'net/http', 'slog', 'Prometheus', 'Docker', 'GitHub Actions'],
+    limits: [
+      'It forwards to one server only.',
+      'The limit is shared by all clients and kept in memory, so each copy of the proxy counts its own.',
+      'Requests that clients cancel count as errors.',
+      'It has no HTTPS or sign-in of its own and needs something in front that does.',
     ],
   },
   {
     slug: 'ieltsprep-ai',
     name: 'IELTSPrep AI',
     kind: 'Exam practice with AI',
-    card: 'Timed practice for all four IELTS skills, a live voice examiner, and writing marked on the exam’s four criteria.',
-    fault: {
-      action: 'Use up the AI limit',
-      broken: 'The AI model hit its request limit while marking.',
-      recovered: 'The same essay goes to the next model in line and still gets marked.',
-    },
-    lead: 'Learners sit timed Listening, Reading, Writing and Speaking tests, see an estimated band, and can take a full mock exam with a live AI examiner.',
-    shot: { src: '/shots/ielts.webp', alt: 'IELTSPrep home page with sample listening and reading questions' },
+    line: 'IELTS practice, with your writing marked',
+    purpose: 'Timed IELTS practice in all four skills, with corrected writing and a live voice examiner.',
+    picture: 'An essay gets its corrections and a score on each of the exam’s four criteria.',
+    signIn: 'You need an account to take a test. Google or an email address works.',
     live: 'https://ieltsprep-ai.vercel.app/',
     code: 'https://github.com/meetmehta0685/ielts-platform',
-    facts: [
-      { label: 'Exam skills', value: 'All 4' },
-      { label: 'Writing marked on', value: '4 criteria' },
-      { label: 'Full mock', value: 'Live AI examiner' },
+    steps: [
+      'You pick a skill and take a timed test, or sit a full mock exam.',
+      'Reading and listening answers are checked and turned into a band.',
+      'Essays are marked by an AI on the exam’s four criteria. You get each score, the corrected sentences and an improved version.',
+      'In the mock exam, a voice examiner holds the three-part speaking interview with you.',
+      'Every attempt is saved, and a weekly plan is built from your target band, exam date and weak areas.',
     ],
-    built: [
-      { title: 'Marks writing as it streams', text: 'Task 1 and Task 2 essays get a score on each criterion, corrected sentences and an improved answer.' },
-      { title: 'Runs a live speaking test', text: 'A separate LiveKit agent holds a three-part spoken interview inside the full mock exam.' },
-      { title: 'Switches AI models', text: 'When a model is rate-limited or down, the request moves along a list of models on Groq, then OpenRouter.' },
-      { title: 'Plans the weeks ahead', text: 'A study plan is built from the target band, exam date and weak areas. Every attempt is saved to a private record.' },
+    shot: { src: '/shots/ielts.webp', alt: 'IELTSPrep home page with sample listening and reading questions' },
+    read: [
+      { path: 'backend/src/controllers/writingController.ts', what: 'How an essay is marked' },
+      { path: 'backend/src/services/ai.ts', what: 'How it moves to another AI model when one is busy' },
+      { path: 'agent/src/agent.ts', what: 'The voice examiner' },
     ],
     stack: ['Next.js', 'Express', 'TypeScript', 'Supabase', 'Groq', 'Whisper', 'LiveKit'],
     limits: [
@@ -199,40 +183,73 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: 'resqroute',
+    name: 'ResQRoute',
+    kind: 'Emergency route planning',
+    line: 'Finds an emergency route through heavy traffic',
+    purpose: 'Compares the fastest road route with one chosen for the traffic and urgency you set.',
+    picture: 'Two real routes across Ahmedabad. In heavy traffic, the emergency route costs less.',
+    live: 'https://resqroute-flame.vercel.app/',
+    code: 'https://github.com/meetmehta0685/ResQRoute',
+    steps: [
+      'You pick a starting point and an incident, then set how heavy the traffic is and how urgent the call is.',
+      'A routing service returns a few real road routes. Dijkstra’s algorithm picks the one with the shortest drive time.',
+      'Fuzzy rules add a time penalty to each route for traffic, risk and urgency.',
+      'Thirty simulated ants search for the lowest total cost over 80 rounds.',
+      'Both routes appear on the map with their times, costs and the rules that mattered most.',
+    ],
+    shot: {
+      src: '/shots/resqroute.webp',
+      alt: 'ResQRoute comparing a normal route and an emergency route on a map of Ahmedabad',
+      note: 'I circled the two model costs. In heavy traffic, the emergency route costs 10 minutes where the normal route costs 16. Lower is better.',
+      marks: [{ x: 1145, y: 322 }, { x: 1145, y: 420 }],
+      close: { x: 926, y: 256, w: 304, h: 190 },
+    },
+    read: [
+      { path: 'lib/algorithms/fuzzy.ts', what: 'The eight rules for traffic, risk and urgency' },
+      { path: 'lib/algorithms/aco.ts', what: 'The ant colony search' },
+      { path: 'lib/routing/live-comparison.test.ts', what: 'Tests for the comparison on live routes' },
+    ],
+    stack: ['Next.js', 'TypeScript', 'MapLibre', 'OSRM', 'OpenStreetMap', 'Vitest'],
+    limits: [
+      'Traffic is simulated. You set the level, and the app assumes the fastest route is the most congested.',
+      'On the live map the ants choose between a few complete routes. They do not search every road.',
+      'It is a demo on free public map services, not a certified dispatch or navigation system.',
+    ],
+  },
+  {
     slug: 'aurum-qms',
     name: 'AurumQMS',
     kind: 'Hospital and hotel operations',
-    card: 'Hospital queues, records and pharmacy share one app with hotel rooms and guest requests. Each role sees only its own work.',
-    fault: {
-      action: 'Double-book a slot',
-      broken: 'Two patients chose the same appointment time.',
-      recovered: 'The second booking is refused, and that patient is asked to pick another time.',
-    },
-    lead: 'Patients book and follow their place in the queue, clinical teams handle records, lab work and discharge, and hotel staff assign rooms and answer guest requests.',
-    shot: { src: '/shots/aurum.webp', alt: 'AurumQMS home page with a tab for each of its seven roles' },
+    line: 'Queues, records and rooms in one app',
+    purpose: 'Runs a hospital’s queues, records and pharmacy beside a hotel’s rooms and guest requests.',
+    picture: 'A patient sees their token and how many people are ahead.',
+    signIn: 'You need an account. New ones are for patients or guests, and an admin assigns staff roles.',
     live: 'https://aurum-qms.vercel.app/',
     code: 'https://github.com/meetmehta0685/AurumQMS',
-    facts: [
-      { label: 'User roles', value: '7' },
-      { label: 'Queue refresh', value: '30 seconds' },
-      { label: 'Discharge notes', value: 'PDF' },
+    steps: [
+      'A patient books a free time with a doctor. The database allows one booking for each doctor and time.',
+      'The booking gets the next token for that doctor and day, even when two arrive together.',
+      'The patient’s queue page shows the current token and how many people are ahead.',
+      'Doctors, the lab and the pharmacy work on the same record, up to a discharge PDF.',
+      'On the hotel side, staff assign rooms and answer guest requests.',
     ],
-    built: [
-      { title: 'Prevents double booking', text: 'The database allows one active booking per doctor and time. Cancelling frees the slot.' },
-      { title: 'Numbers the queue safely', text: 'Tokens are given out in order for each doctor and day, even when bookings arrive together.' },
-      { title: 'Assigns rooms without clashes', text: 'A room is locked while it is being assigned, so two staff members cannot give out the same one.' },
-      { title: 'Keeps each role apart', text: 'Pages and database rows are both checked by role. If a role cannot be confirmed, the user goes back to sign-in.' },
+    shot: { src: '/shots/aurum.webp', alt: 'AurumQMS home page with a tab for each of its seven roles' },
+    read: [
+      { path: 'supabase/migrations/20260101000300_access_and_queue.sql', what: 'Bookings and tokens, handled by the database' },
+      { path: 'app/(dashboard)/patient/queue/page.tsx', what: 'The patient’s queue page' },
+      { path: 'lib/auth/roles.ts', what: 'What each role can open' },
     ],
     stack: ['Next.js', 'TypeScript', 'Supabase', 'PostgreSQL', 'Zod', 'pdf-lib'],
     limits: [
       'The patient queue refreshes every 30 seconds, so it can be slightly behind.',
-      'New accounts are patients or guests. An admin has to assign every staff role.',
+      'The wait time assumes 15 minutes for each patient.',
       'The discharge PDF is one page and lists up to eight lab reports and ten medicines.',
     ],
   },
 ];
 
-/* As listed on the résumé. */
+/* As listed on the SDE résumé. The full-stack one has its own list. */
 export const skills = [
   { label: 'Languages', items: 'Go, TypeScript, JavaScript, Python, C' },
   { label: 'Frontend', items: 'React, Next.js, Tailwind CSS, HTML, CSS' },

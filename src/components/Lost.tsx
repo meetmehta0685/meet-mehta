@@ -1,14 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Pen } from '@/components/Pen';
 import { person, projects } from '@/data/site';
 
 const pages = [
   ...projects.map((p) => ({ name: p.name, href: `/work/${p.slug}/`, keys: [p.slug, ...p.slug.split('-')] })),
   { name: person.resumes[0]!.name, href: person.resumes[0]!.href, keys: ['resume', 'cv'] },
   { name: 'Projects', href: '/#projects', keys: ['projects', 'work'] },
-  { name: 'About', href: '/#about', keys: ['about', 'skills', 'experience'] },
+  { name: 'Experience', href: '/#experience', keys: ['about', 'skills', 'experience', 'education'] },
   { name: 'Contact', href: '/#contact', keys: ['contact', 'email', 'hire'] },
 ];
 
@@ -34,7 +33,7 @@ function closest(path: string) {
   return best.page;
 }
 
-/* What a good command line does with a typo: cross it out and offer the nearest name it knows. */
+/* The page the visitor most likely wanted, going by the address. */
 export function Lost() {
   const [path, setPath] = useState('');
   useEffect(() => {
@@ -44,11 +43,8 @@ export function Lost() {
   }, []);
   const page = path && closest(path);
   return (
-    <>
-      <p className="lost__path">{path ? <span className="penned"><span>{path}</span><Pen shape="line" /></span> : '\u00a0'}</p>
-      <p className="lost__say" key={path} data-found={page ? '' : undefined}>
-        {page ? <>Did you mean <a className="link" href={page.href}>{page.name}</a>?</> : 'The projects are all on the home page.'}
-      </p>
-    </>
+    <p className="lost__say" key={path} data-found={page ? '' : undefined}>
+      {page ? <>Were you looking for <a className="link" href={page.href}>{page.name}</a>?</> : 'The projects are all on the home page.'}
+    </p>
   );
 }

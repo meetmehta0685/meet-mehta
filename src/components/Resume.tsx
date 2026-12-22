@@ -2,7 +2,7 @@ import { IconDownload } from '@tabler/icons-react';
 import { Button } from '@ui-sdk/react/button';
 import { NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuList } from '@ui-sdk/react/navigation-menu';
 import { Footer, Header } from '@/components/Chrome';
-import { Letters } from '@/components/Loose';
+import { Flush } from '@/components/Flush';
 import { resumes, type Bit } from '@/data/resume';
 import { person } from '@/data/site';
 
@@ -26,7 +26,7 @@ export async function Resume({ version }: { version: 0 | 1 }) {
     <>
       <Header resume />
       <main id="main" className="wrap resume">
-        <h1><Letters text="Résumé" /></h1>
+        <h1><Flush>Résumé</Flush></h1>
         <div className="resume__bar">
           <NavigationMenu className="switch" aria-label="Résumé version">
             <NavigationMenuList>

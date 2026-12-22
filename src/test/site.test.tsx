@@ -1,13 +1,13 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/react/agent';
-import { expect, test, vi } from 'vitest';
-import { Chunks } from '@/components/Chunks';
+import { expect, test } from 'vitest';
 import { Footer, Header } from '@/components/Chrome';
-import { BreakName } from '@/components/Name';
-import { Stage } from '@/components/Play';
+import { Outage } from '@/components/Outage';
 import { Resume } from '@/components/Resume';
-import { person, projects } from '@/data/site';
+import { SendLine } from '@/components/SendLine';
+import { Stage } from '@/components/Stage';
+import { person } from '@/data/site';
 
 const agent = createAgent();
 
@@ -15,14 +15,16 @@ test('the menu links to each part and marks the résumé page', () => {
   render(<Header resume />);
   const nav = within(screen.getByRole('navigation', { name: 'Main' }));
   expect(nav.getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href'), a.getAttribute('aria-current')])).toEqual([
-    ['Projects', '/#projects', null], ['About', '/#about', null], ['Contact', '#contact', null], ['Résumé', '/resume/', 'page'],
+    ['Projects', '/#projects', null], ['Experience', '/#experience', null], ['Contact', '#contact', null], ['Résumé', '/resume/', 'page'],
   ]);
 });
 
-test('on the home page the part being read is a location, not a page', () => {
+test('on the home page a pressed part is marked at once, as a location and not a page', async () => {
+  const user = userEvent.setup();
   render(<><Header home /><section id="projects" /></>);
+  await user.click(screen.getByRole('link', { name: 'Projects' }));
   expect(screen.getByRole('link', { name: 'Projects' }).getAttribute('aria-current')).toBe('location');
-  expect(screen.getByRole('link', { name: 'About' }).getAttribute('aria-current')).toBeNull();
+  expect(screen.getByRole('link', { name: 'Experience' }).getAttribute('aria-current')).toBeNull();
 });
 
 test('copying the email from the keyboard says so', async () => {
@@ -45,16 +47,6 @@ test('G shows the columns, G or Escape hides them', async () => {
   await user.keyboard('{Escape}'); expect(on()).toBe(false);
 });
 
-test('the name can be taken apart from the keyboard', async () => {
-  const user = userEvent.setup(), broken = vi.fn();
-  addEventListener('name:break', broken);
-  render(<BreakName />);
-  await user.tab();
-  await user.keyboard('{Enter}');
-  expect(broken).toHaveBeenCalledTimes(1);
-  removeEventListener('name:break', broken);
-});
-
 test('the résumé switch marks this version and the PDF downloads', async () => {
   render(await Resume({ version: 1 }));
   const nav = within(screen.getByRole('navigation', { name: 'Résumé version' }));
@@ -66,16 +58,14 @@ test('the résumé switch marks this version and the PDF downloads', async () =>
 });
 
 test('an agent can find every control by name and press it', async () => {
-  render(<><Header /><Stage p={projects[0]!} /><Chunks /><Footer /></>);
+  render(<><Header /><Stage label="A picture" text="What it shows"><span className="pic" /></Stage><SendLine /><Outage /><Footer /></>);
   const seen = agent.snapshot().filter((e) => !e.offPage && e.component !== 'more' && e.component !== 'closed');
   for (const e of seen) expect(e.label, `${e.component} ${e.ref} has no name`).toBeTruthy();
   const labels = seen.map((e) => e.label);
-  for (const label of [projects[0]!.fault.action, 'Drop 30%', 'Copy email']) expect(labels).toContain(label);
-
+  for (const label of ['Play', 'On laptop 1', 'Send', 'Take the server down', 'Copy email']) expect(labels).toContain(label);
   await act(async () => {
-    const result = await agent.act({ steps: [{ ref: 'Drop 30%', action: 'press' }, { ref: projects[0]!.fault.action, action: 'press' }] });
+    const result = await agent.act({ steps: [{ ref: 'Play', action: 'press' }] });
     expect(result.ok, result.error?.message).toBe(true);
   });
-  expect(screen.getByText('18 chunks never arrived.')).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Start over' })).toBeTruthy();
+  expect(document.querySelector('.pic')!.hasAttribute('data-play')).toBe(true);
 });

@@ -2,26 +2,44 @@
 
 import { IconCheck, IconCopy } from '@tabler/icons-react';
 import { Button } from '@ui-sdk/react/button';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { person } from '@/data/site';
 
-export function CopyEmail() {
-  const [done, setDone] = useState(false);
+/* The address, as wide as the page. Pointing at Copy selects it, the way a cursor would, to show what will be copied, and
+   copying fills the selection in. If the browser refuses, the address is selected for real, ready for the visitor's own
+   copy command. */
+export function CopyEmail({ href, children }: { href: string; children?: ReactNode }) {
+  const [state, setState] = useState<'idle' | 'copied' | 'blocked'>('idle');
+  const address = useRef<HTMLSpanElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const copy = async () => {
-    try { await navigator.clipboard.writeText(person.email); } catch { return; }
-    setDone(true);
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setDone(false), 1800);
+    try { await navigator.clipboard.writeText(person.email); } catch {
+      getSelection()?.selectAllChildren(address.current!);
+      setState('blocked');
+      return;
+    }
+    setState('copied');
+    timer.current = setTimeout(() => setState('idle'), 1800);
   };
+  const done = state === 'copied';
   return (
-    <>
-      <Button className="copy" data-variant="outline" data-done={done ? '' : undefined} onClick={copy}>
-        <span aria-hidden={done}><IconCopy className="icon" stroke={1.75} aria-hidden="true" />Copy email</span>
-        <span aria-hidden={!done}><IconCheck className="icon" stroke={1.75} aria-hidden="true" />Copied</span>
-      </Button>
-      <span className="sr" role="status">{done ? 'Email copied' : ''}</span>
-    </>
+    <div className="mail" data-state={state}>
+      <a className="mail__link" href={href}><span className="mail__text" ref={address} data-text={person.email}>{person.email}</span></a>
+      <div className="mail__row grid">
+        <div>
+          <Button className="copy" data-variant="outline" data-done={done ? '' : undefined} onClick={copy}>
+            <span aria-hidden={done}><IconCopy className="icon" stroke={1.75} aria-hidden="true" />Copy email</span>
+            <span aria-hidden={!done}><IconCheck className="icon" stroke={1.75} aria-hidden="true" />Copied</span>
+          </Button>
+          <p className="mail__note" role="status">
+            {done && <span className="sr">Email copied</span>}
+            {state === 'blocked' && 'Your browser blocked the copy. The address is selected, so you can copy it yourself.'}
+          </p>
+        </div>
+        {children}
+      </div>
+    </div>
   );
 }
