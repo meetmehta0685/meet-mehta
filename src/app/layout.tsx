@@ -4,6 +4,7 @@ import { Hanken_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { internship } from '@/data/site';
 import { siteUrl } from '@/data/url';
+import { paintFirst } from '@/data/theme';
 import './globals.css';
 
 const hanken = Hanken_Grotesk({ subsets: ['latin'], variable: '--sans' });
@@ -21,11 +22,12 @@ export const metadata: Metadata = {
   icons: { icon: '/favicon.svg?v=4', apple: '/apple-touch-icon.png?v=4' },
 };
 
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', colorScheme: 'light', themeColor: '#f3f5f8' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', colorScheme: 'light dark', themeColor: [{ media: '(prefers-color-scheme: light)', color: '#f3f5f8' }, { media: '(prefers-color-scheme: dark)', color: '#000000' }] };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={hanken.variable}>
+    <html lang="en" className={hanken.variable} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: paintFirst }} /></head>
       <body>{children}</body>
     </html>
   );

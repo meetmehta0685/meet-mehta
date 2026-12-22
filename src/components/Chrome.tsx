@@ -3,6 +3,7 @@ import { CopyEmail } from '@/components/CopyEmail';
 import { Flush } from '@/components/Flush';
 import { Grid } from '@/components/Grid';
 import { Nav } from '@/components/Nav';
+import { Theme } from '@/components/Theme';
 import { internship, person } from '@/data/site';
 
 /* Plain <a> links on purpose: each page is static, and the browser moves between them itself
@@ -13,7 +14,7 @@ export function Header({ home = false, resume = false }: { home?: boolean; resum
   return (
     <header className="bar" data-home={home || undefined}>
       <a className="skip" href="#main">Skip to content</a>
-      <div className="bar__in wrap"><Nav home={home} resume={resume} /></div>
+      <div className="bar__in wrap"><Nav home={home} resume={resume} /><Theme /></div>
     </header>
   );
 }

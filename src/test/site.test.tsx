@@ -8,6 +8,7 @@ import { Resume } from '@/components/Resume';
 import { SendLine } from '@/components/SendLine';
 import { Stage } from '@/components/Stage';
 import { person } from '@/data/site';
+import { paintFirst } from '@/data/theme';
 
 const agent = createAgent();
 
@@ -25,6 +26,29 @@ test('on the home page a pressed part is marked at once, as a location and not a
   await user.click(screen.getByRole('link', { name: 'Projects' }));
   expect(screen.getByRole('link', { name: 'Projects' }).getAttribute('aria-current')).toBe('location');
   expect(screen.getByRole('link', { name: 'Experience' }).getAttribute('aria-current')).toBeNull();
+});
+
+test('dark mode follows the device until it is pressed, and pressing back hands it over again', async () => {
+  const user = userEvent.setup();
+  render(<Header />);
+  const button = screen.getByRole('button', { name: 'Dark mode' }), root = document.documentElement;
+  expect(button.getAttribute('aria-pressed')).toBe('false');
+  expect(root.dataset.theme).toBeUndefined();
+  await user.click(button);
+  expect([button.getAttribute('aria-pressed'), root.dataset.theme, localStorage.getItem('theme')]).toEqual(['true', 'dark', 'dark']);
+  expect(document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content).toBe('#000000');
+  await user.click(button);
+  expect([button.getAttribute('aria-pressed'), root.dataset.theme, localStorage.getItem('theme')]).toEqual(['false', undefined, null]);
+});
+
+test('a saved choice is on the page before anything is drawn', () => {
+  localStorage.setItem('theme', 'dark');
+  new Function(paintFirst)();
+  expect(document.documentElement.dataset.theme).toBe('dark');
+  localStorage.setItem('theme', 'nonsense');
+  new Function(paintFirst)();
+  expect(document.documentElement.dataset.theme).toBeUndefined();
+  localStorage.clear();
 });
 
 test('copying the email from the keyboard says so', async () => {
