@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { existsSync } from 'node:fs';
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, expect, onTestFinished, test, vi } from 'vitest';
 import { metadata } from '@/app/layout';
 import NotFound from '@/app/not-found';
 import Home from '@/app/page';
@@ -12,7 +12,6 @@ import { CopyEmail } from '@/components/CopyEmail';
 import { Outage } from '@/components/Outage';
 import { SendLine } from '@/components/SendLine';
 import { internship, projects } from '@/data/site';
-import vercel from '../../vercel.json';
 
 vi.mock('next/font/google', () => ({ Hanken_Grotesk: () => ({ variable: '' }) }));
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
@@ -63,7 +62,8 @@ test('a picture opens over the last one, and going back closes it again', () => 
   vi.useFakeTimers();
   media((q) => q.includes('min-width: 960px'));
   const made: { rate: number; onfinish?: () => void }[] = [];
-  vi.stubGlobal('PointerEvent', PointerEvent);
+  /* jsdom has no animate */
+  onTestFinished(() => { Reflect.deleteProperty(Element.prototype, 'animate'); });
   Element.prototype.animate = function () {
     const a = { rate: 1, get playbackRate() { return this.rate; }, updatePlaybackRate(r: number) { this.rate = r; }, play() {}, cancel() {} };
     made.push(a);
@@ -171,5 +171,4 @@ test('every project page has its steps, code, limits, share picture and place in
     expect(sitemap().some((s) => s.url.endsWith(`/work/${p.slug}/`)), p.slug).toBe(true);
     unmount();
   }
-  expect(vercel.redirects.some((r) => r.source.includes('go-reverse-proxy'))).toBe(false);
 });

@@ -51,7 +51,7 @@ function Sheet({ r }: { r: Words }) {
 
 /* The résumé as a page: the words come from the PDFs themselves (src/data/resume.ts), set in the site's own type. */
 export async function Resume({ version }: { version: 0 | 1 }) {
-  const all = await resumes(person.resumes.map((x) => x.pdf));
+  const all = await resumes();
   return (
     <>
       <Header resume />

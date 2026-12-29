@@ -5,7 +5,7 @@
 .demo--food-rescue-network {
   & .ss-stage {
     --fd-ink: oklch(.23 .014 60); --fd-muted: oklch(.45 .016 60); --fd-page: oklch(.972 .007 100); --fd-card: oklch(.992 .004 100);
-    --fd-line: oklch(.87 .012 90); --fd-plain: oklch(.93 .012 95); --fd-live: oklch(.78 .15 80); --fd-leaf: oklch(.5 .12 150);
+    --fd-line: oklch(.87 .012 90); --fd-plain: oklch(.93 .012 95); --fd-live: oklch(.78 .15 80);
     --fd-display: "Demo food-rescue-network Eczar", Georgia, serif;
     --ss-accent: oklch(.52 .19 27); --ss-font: "Demo food-rescue-network Mukta", system-ui, sans-serif;
     --ss-canvas: var(--fd-page); --ss-surface: var(--fd-card); --ss-text-strong: var(--fd-ink); --ss-text: var(--fd-muted);
@@ -40,7 +40,6 @@
   & .fd-badge[data-tone="urgent"] { background: color-mix(in oklch, oklch(.5 .2 25) 10%, transparent); color: oklch(.5 .2 25); }
   & .fd-badge[data-tone="plain"] { background: var(--fd-plain); }
   & .fd-badge[data-tone="outline"] { border-color: color-mix(in oklch, var(--fd-ink) 25%, transparent); }
-  & .fd-badge[data-tone="live"] { border-color: color-mix(in oklch, var(--fd-leaf) 30%, transparent); background: color-mix(in oklch, var(--fd-leaf) 10%, transparent); color: var(--fd-leaf); }
 
   & .fd-offers { margin-top: 14px; border-top: 1px solid var(--fd-line); }
   & .fd-offer { display: grid; grid-template-columns: 52px minmax(0, 1fr) 134px; align-items: center; gap: 16px; padding: 15px 0; border-bottom: 1px solid var(--fd-line); }
@@ -125,8 +124,7 @@
     & .fd-map { margin: 0; }
     & .fd-credit { right: auto; left: 8px; }
     & .fd-volunteer { display: flex; align-items: center; justify-content: space-between; height: 22px; margin-top: 7px; padding: 0; border: 0; }
-    /* A Swap clips its words sideways as it resizes, so the pill's padding sits outside it. */
-  & .fd-volunteer > .fd-badge { margin: 0; }
+    & .fd-volunteer > .fd-badge { margin: 0; }
   }
 }
 

@@ -1,5 +1,3 @@
-/* Roll */
-
 @layer stageshow {
   .ss-roll {
     white-space: pre;
@@ -24,18 +22,6 @@
     grid-area: 1 / 1;
     justify-self: start;
     width: max-content;
-  }
-
-  /* Pinned at its right edge: the words change against that edge, so a narrower
-     word doesn't ride the box's left edge as it closes */
-  .ss-roll[data-align='end'] .ss-roll__mid {
-    /* The column is the box itself, not the widest word, so the right edge
-       holds while the box eases and the wider word spills left, unclipped */
-    grid-template-columns: 100%;
-  }
-
-  .ss-roll[data-align='end'] .ss-roll__item {
-    justify-self: unsafe end;
   }
 
   .ss-roll__char {

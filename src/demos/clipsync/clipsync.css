@@ -20,7 +20,7 @@
   .edge { display: inline-block; width: 0; height: 1em; vertical-align: -0.12em; }
   .selected { padding-block: 3px; background: #b3d7ff; }
 
-  .ss-keys[data-at='bottom-left'] { top: 166px; bottom: auto; left: 192px; }
+  .ss-keys { top: 166px; bottom: auto; left: 192px; }
 
   .phone { position: absolute; top: 72px; right: 32px; }
 
@@ -95,7 +95,7 @@
 
   .ss-stage[data-layout='compact'] {
     .mac { top: 16px; left: 16px; width: 420px; height: 330px; }
-    .ss-keys[data-at='bottom-left'] { top: 76px; left: 238px; }
+    .ss-keys { top: 76px; left: 238px; }
     .doc { padding: 10px 16px; font-size: 13px; line-height: 23px; }
     .doc-head:not(:first-child) { margin-top: 12px; }
     .phone { top: 118px; right: 16px; }

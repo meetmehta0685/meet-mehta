@@ -78,10 +78,10 @@ function Json({ entry, on }: { entry: Entry; on: boolean }) {
 
 export default function GoReverseProxy() {
   return (
-    <Demo slug="go-reverse-proxy" initial={initial} poster={poster} script={script} theme="dark">
+    <Demo slug="go-reverse-proxy" initial={initial} poster={poster} script={script}>
       {(s, _rect, layout) => (
         <div className="rp" data-layout={layout}>
-          <Window chrome="terminal" title="client" lights="grey" className="rp-client">
+          <Window terminal title="client" className="rp-client">
             <Prompt>{s.typed}{!s.sent && <Caret still={s.typed !== '' && s.typed !== CURL} />}</Prompt>
             {s.sent && !s.answered && <div className="rp-wait"><Caret /></div>}
             <Out on={s.answered}><b>HTTP/1.1 200 OK</b></Out>
@@ -95,7 +95,7 @@ export default function GoReverseProxy() {
           </Window>
 
           {layout === 'wide' && (
-            <Window chrome="terminal" title="server" lights="grey" className="rp-server">
+            <Window terminal title="server" className="rp-server">
               <Prompt>./backend</Prompt>
               <Out on={s.served}><b>GET /hello HTTP/1.1</b></Out>
               <Out on={s.served} at={1}><Head name="Host">localhost:4704</Head></Out>
@@ -107,7 +107,7 @@ export default function GoReverseProxy() {
             </Window>
           )}
 
-          <Window chrome="terminal" title={PROXY} lights="grey" className="rp-proxy">
+          <Window terminal title={PROXY} className="rp-proxy">
             <div className="rp-scroll" data-logged={s.logged || undefined}>
               <Prompt>{PROXY}</Prompt>
               <Json entry={listening} on />

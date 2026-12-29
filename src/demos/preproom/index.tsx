@@ -23,21 +23,17 @@ const poster: S = { typed: START + REST, typing: false, submitting: false, next:
 
 const script: Script<S> = async (a) => {
   await a.wait(350);
-  a.mark('type');
   for (let i = 1; i <= REST.length; i++) {
     a.put({ typed: START + REST.slice(0, i) });
     await a.wait(24 + ((i * 7) % 5) * 5);
   }
   await a.wait(250);
-  a.mark('submit');
   await a.click({ at: 'submit', x: 0.9, y: 0.78 });
   a.set({ submitting: true, typing: false });
   void a.move(a.layout === 'wide' ? { x: 560, y: 300 } : { x: 312, y: 176 }, { duration: 800 });
   await a.wait(1350);
-  a.mark('next');
   a.set({ submitting: false, next: true });
   await a.wait(1100);
-  a.mark('link');
   a.set({ linked: true });
   await a.wait(3200);
 };
@@ -116,7 +112,6 @@ function Room({ s, rect, layout }: { s: S; rect: (name: string) => Rect; layout:
         className="pp-link"
         show={s.linked}
         route={wide ? 'step' : 'v'}
-        radius={0}
         from={{ x: wide ? label.x - 6 : LANE, y: label.y + (wide ? label.height / 2 : 50) }}
         to={{ x: phrase.x + phrase.width + 5, y: phrase.y + phrase.height / 2 }}
       />

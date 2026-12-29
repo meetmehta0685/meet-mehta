@@ -24,14 +24,12 @@ async function script(a: Act<S>) {
   await a.click();
   await a.set({ pending: true });
   await a.wait(750);
-  a.mark('accepted');
   await a.set({ record: 'lifted' });
   await a.wait(550);
   await a.set({ record: 'set', page: 'console' });
   await a.wait(500);
   await a.move('rest', { duration: 800 });
   await a.wait(1000);
-  a.mark('volunteer');
   await a.set({ volunteer: 'coming', pending: false });
   await a.wait(1000);
   await a.set({ near: true });
@@ -40,7 +38,6 @@ async function script(a: Act<S>) {
     await a.move({ at: 'courier', x: 0.62, y: 0.6 }, { duration: 700 });
     await a.wait(150);
     await a.click();
-    a.mark('popup');
     await a.set({ popup: true });
   }
   await a.wait(1600);

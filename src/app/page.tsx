@@ -28,7 +28,7 @@ export default function Home() {
             <h2 id="projects-h"><Flush>Projects</Flush></h2>
             <p>Eight projects, all built by me. The code for each is on GitHub.</p>
           </div>
-          <Index>
+          <Index slugs={projects.map((p) => p.slug)}>
             {projects.map((p, i) => (
               <li key={p.slug} data-tile={p.slug} data-on={i ? undefined : ''} suppressHydrationWarning>
                 <a href={`/work/${p.slug}/`}>

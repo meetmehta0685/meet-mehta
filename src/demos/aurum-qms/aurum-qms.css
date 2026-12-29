@@ -11,7 +11,6 @@
     --aq-primary: oklch(0.565 0.215 263);
     --aq-red: oklch(0.585 0.22 25);
     --aq-green: oklch(0.64 0.17 152);
-    --aq-cyan: oklch(0.66 0.14 215);
     --aq-fg: oklch(0.2 0.012 266);
     --aq-muted: oklch(0.5 0.014 266);
     --aq-bg: oklch(0.982 0.0025 264);
@@ -93,7 +92,8 @@
   .aq-row .aq-disc { width: 34px; height: 34px; background: oklch(0.5 0.014 266 / 0.2); font-size: 14px; font-weight: 600; transition: background-color 250ms ease, color 250ms ease; }
   .aq-row[data-first] { border-color: oklch(0.64 0.17 152 / 0.2); background: oklch(0.64 0.17 152 / 0.1); }
   .aq-row[data-first] .aq-disc { background: var(--aq-green); color: #fff; }
-  .aq-badge { background: oklch(0.955 0.005 264); box-shadow: inset 0 0 0 1px var(--aq-line); }
+  .aq-badge { display: inline-flex; flex: none; align-items: center; height: 20px; padding: 0 9px; border-radius: 999px; font-size: 11px; font-weight: 500; white-space: nowrap; color: var(--ss-text-strong); will-change: transform; background: oklch(0.955 0.005 264); box-shadow: inset 0 0 0 1px var(--aq-line); }
+  .aq-badge span { text-box: trim-both cap alphabetic; }
   .aq-badge[data-status='confirmed'] { background: var(--aq-primary); color: #fff; box-shadow: none; }
   .aq-noshow { margin: 0 6px 0 5px; color: oklch(0.35 0.012 266); font-size: 15px; }
 

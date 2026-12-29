@@ -1,4 +1,4 @@
-import { Badge, Button, Collapse, Count, Phone, Popover, Roll, Text, Window, type Script } from '@/stageshow';
+import { Button, Collapse, Count, Phone, Popover, Roll, Text, Window, type Script } from '@/stageshow';
 import { Demo } from '../Demo';
 import { Activity, ArrowLeft, CheckCircle, Clock, Discharge, Laboratory, Overview, Pharmacy, Queue, Refresh, Schedule, Stethoscope, User, XCircle } from './icons';
 import './aurum-qms.css';
@@ -13,13 +13,14 @@ type State = {
   refreshed: boolean;
 };
 
+const CURRENT = { token: 5, name: 'Rahul Verma', time: '10:00', pending: false };
 const PATIENTS = [
-  { token: 5, name: 'Rahul Verma', time: '10:00' },
+  CURRENT,
   { token: 6, name: 'Ananya Rao', time: '10:15', pending: true },
-  { token: 7, name: 'Priya Nair', time: '10:30' },
-  { token: 8, name: 'Vikram Shah', time: '10:45' },
+  { token: 7, name: 'Priya Nair', time: '10:30', pending: false },
+  { token: 8, name: 'Vikram Shah', time: '10:45', pending: false },
   { token: 9, name: 'Meera Iyer', time: '11:00', pending: true },
-  { token: 10, name: 'Kabir Sethi', time: '11:15' },
+  { token: 10, name: 'Kabir Sethi', time: '11:15', pending: false },
   { token: 11, name: 'Nisha Kapoor', time: '11:30', pending: true },
 ];
 
@@ -36,20 +37,16 @@ const script: Script<State> = async (a) => {
   await a.click({ at: 'save', x: 0.8, y: 0.72 });
   await a.set({ saving: true });
   await a.wait(550);
-  a.mark('done');
   await a.set({ dialog: false, saving: false, completed: true });
   await a.wait(600);
   await a.move(a.layout === 'compact' ? { x: 236, y: 226 } : { x: 420, y: 392 });
-  a.mark('scroll');
   await a.set({ scrolled: true });
   await a.wait(900);
-  a.mark('phone');
   const out = a.move(a.layout === 'compact' ? { x: -40, y: 236 } : { x: 250, y: 530 });
   await a.wait(150);
   await a.set({ phone: true });
   await out;
   await a.wait(1500);
-  a.mark('refresh');
   await a.set({ refreshed: true });
   await a.wait(2600);
 };
@@ -85,10 +82,10 @@ export default function AurumQms() {
                     <div className="aq-title">{User}<Text>Current Patient</Text></div>
                     <div className="aq-current">
                       <div className="aq-seen" data-on={!s.completed || undefined}>
-                        <span className="aq-disc">{PATIENTS[0].token}</span>
+                        <span className="aq-disc">{CURRENT.token}</span>
                         <span className="aq-who">
-                          <Text className="aq-name">{PATIENTS[0].name}</Text>
-                          <span className="aq-time">{Clock}<Text>{compact ? PATIENTS[0].time : `Scheduled: ${PATIENTS[0].time}`}</Text></span>
+                          <Text className="aq-name">{CURRENT.name}</Text>
+                          <span className="aq-time">{Clock}<Text>{compact ? CURRENT.time : `Scheduled: ${CURRENT.time}`}</Text></span>
                         </span>
                         <span className="aq-pair">
                           <Button className="aq-button" variant="primary" icon={CheckCircle} data-target="complete">Complete</Button>
@@ -116,7 +113,7 @@ export default function AurumQms() {
                                 <Text className="aq-name">{p.name}</Text>
                                 <span className="aq-time">{Clock}<Text>{p.time}</Text></span>
                               </span>
-                              <Badge className="aq-badge" data-status={status}>{status}</Badge>
+                              <span className="aq-badge" data-status={status}><span>{status}</span></span>
                               {!compact && <span className="aq-noshow">{XCircle}</span>}
                             </div>
                           </Collapse>

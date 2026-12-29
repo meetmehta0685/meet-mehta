@@ -1,5 +1,3 @@
-/* Swap */
-
 @layer stageshow {
   .ss-swap {
     position: relative;
@@ -22,9 +20,6 @@
     display: block;
     width: max-content;
     max-width: 100%;
-    /* A label trimmed to its cap height (text-box on the Swap) trims both
-       copies alike: the fading one is its own box and would sit lower */
-    text-box: inherit;
   }
 
   .ss-swap__out {

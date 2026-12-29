@@ -39,7 +39,7 @@
   .rp-proxy .rp-id::before { inset: -1px 0; }
 
   .rp-client { left: 24px; top: 24px; width: 308px; height: 520px; }
-  .rp .ss-term__title { color: #a08fa8; }
+  .rp .ss-window__title { color: #a08fa8; }
   .rp-server { left: 348px; top: 24px; width: 268px; height: 520px; }
 
   .rp .rp-proxy { --size: 15px; --row: 20px; --from: 0; --to: 8; --ss-term-bg: #2b1f2f; left: 56px; top: 214px; width: 528px; height: 310px; }

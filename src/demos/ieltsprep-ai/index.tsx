@@ -64,7 +64,6 @@ async function script(a: Act<S>) {
   await a.move(spot, { duration: 850 });
   a.put({ left: 251 });
   await a.wait(180);
-  a.mark('submit');
   await a.click();
   a.put({ phase: 'marking' });
   await a.wait(900);
@@ -72,7 +71,6 @@ async function script(a: Act<S>) {
     a.put({ status });
     await a.wait(800);
   }
-  a.mark('result');
   a.put({ phase: 'result', band: true });
   await a.wait(450);
   for (let rows = 1; rows <= 4; rows++) {
@@ -80,13 +78,11 @@ async function script(a: Act<S>) {
     await a.wait(110);
   }
   await a.wait(650);
-  a.mark('marks');
   a.put({ marks: 1 });
   await a.wait(420);
   a.put({ marks: 2 });
   await a.wait(750);
   if (wide) {
-    a.mark('reason');
     await a.move({ at: 'fix', x: 0.515, y: 0.85 });
     a.put({ tip: true });
     await a.wait(1900);

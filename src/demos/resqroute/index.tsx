@@ -23,14 +23,13 @@ const script: Script<State> = async (a) => {
     const value = (at.x - rail.x - THUMB / 2) / (rail.width - THUMB);
     // The real slider moves in steps of 5%.
     a.put({ traffic: Math.max(65, Math.min(100, Math.round(value * 20) * 5)) });
-  }, { duration: 1100, cursor: 'preserve', path: (t, p, q) => ({ x: p.x + (q.x - p.x) * t, y: p.y }) });
+  }, { duration: 1100 });
   await a.wait(500);
 
   await a.click({ at: 'compare', x: 0.72, y: 0.62 });
   await a.set({ comparing: true });
   await a.wait(750);
 
-  a.mark('result');
   await a.set({ compared: true });
   await Promise.all([
     a.move(a.layout === 'compact' ? { x: 150, y: 310 } : { x: 210, y: 530 }, { duration: 800 }),

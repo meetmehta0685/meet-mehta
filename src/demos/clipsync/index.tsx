@@ -18,20 +18,16 @@ async function script(a: Act<State>) {
   await a.move({ x: from.x + 1, y: from.y + from.height / 2 }, { duration: 650 });
   await a.wait(150);
 
-  a.mark('select');
-  await a.drag({ x: to.x + 1, y: to.y + to.height / 2 }, (at) => a.put({ selected: a.caret('clip', at) }), { duration: 1000 });
+  await a.drag({ x: to.x + 1, y: to.y + to.height / 2 }, (at) => a.put({ selected: a.caret('clip', at.x) }), { duration: 1000 });
   a.put({ selected: CLIP.length });
   await a.wait(450);
 
-  a.mark('copy');
-  await a.key('cmd+c');
+  await a.key('⌘', 'C');
   await a.wait(750);
 
-  a.mark('arrive');
   await a.set({ arrived: true });
   await a.wait(1500);
 
-  a.mark('tap');
   await a.set({ touch: true });
   await a.wait(260);
   await a.set({ touch: false, stamped: true });
@@ -49,7 +45,7 @@ function Leaf({ no, from, age, link, touch, stamped, children }: { no: string; f
         </div>
         <div className="leaf-text" data-link={link || undefined}>{children}</div>
       </div>
-      {stamped && <span className="stamp" data-snap>COPIED</span>}
+      {stamped && <span className="stamp">COPIED</span>}
       {touch !== undefined && <span className="finger" />}
     </div>
   );
@@ -101,8 +97,6 @@ export default function ClipSyncDemo() {
       initial={initial}
       poster={poster}
       script={script}
-      greys="cool"
-      keys="bottom-left"
       cursor={{ at: { wide: { x: 236, y: 226 }, compact: { x: 236, y: 82 } }, idle: 1200 }}
     >
       {(s, _rect, layout) => (

@@ -83,8 +83,8 @@
    place, so the old one stays under it */
 ::view-transition-group(bar) { animation: none; transform: none !important; z-index: 1; }
 ::view-transition-old(bar), ::view-transition-new(bar) { animation: none; opacity: 1; mix-blend-mode: normal; }
-::view-transition-old(tile-clipsync), ::view-transition-old(tile-preproom), ::view-transition-old(tile-food-rescue-network), ::view-transition-old(tile-go-reverse-proxy), ::view-transition-old(tile-ieltsprep-ai), ::view-transition-old(tile-resqroute), ::view-transition-old(tile-aurum-qms), ::view-transition-old(tile-nine-oclock-quiz) { animation: none; opacity: 0; }
-::view-transition-new(tile-clipsync), ::view-transition-new(tile-preproom), ::view-transition-new(tile-food-rescue-network), ::view-transition-new(tile-go-reverse-proxy), ::view-transition-new(tile-ieltsprep-ai), ::view-transition-new(tile-resqroute), ::view-transition-new(tile-aurum-qms), ::view-transition-new(tile-nine-oclock-quiz) { animation: none; opacity: 1; mix-blend-mode: normal; }
+::view-transition-old(*.tile) { animation: none; opacity: 0; }
+::view-transition-new(*.tile) { animation: none; opacity: 1; mix-blend-mode: normal; }
 
 *, ::before, ::after { box-sizing: border-box; }
 /* what is jumped to, or reached with Tab, stops clear of the bar and its soft edge */
@@ -187,8 +187,8 @@ button, [data-slot="button"], .bar a { user-select: none; -webkit-user-select: n
 .opening .actions { margin-top: var(--s3); font: 400 var(--t4) var(--sans); letter-spacing: 0; }
 
 /* parts of the page. A menu link lands with the heading a fixed step under the bar */
-.part { --open: var(--s9); padding-top: var(--open); scroll-margin-top: calc(-1 * var(--open) + var(--s4)); }
-#projects { --open: var(--s8); }
+.part { --space: var(--s9); padding-top: var(--space); scroll-margin-top: calc(-1 * var(--space) + var(--s4)); }
+#projects { --space: var(--s8); }
 .part__top { display: grid; gap: var(--s1); }
 .part__top p { color: var(--muted); }
 .split { align-items: baseline; row-gap: var(--s5); padding-top: var(--s8); }
@@ -220,7 +220,7 @@ button, [data-slot="button"], .bar a { user-select: none; -webkit-user-select: n
     .index [data-on] .pic, .index .pic[data-layer] { visibility: visible; }
     .index li:not([data-on]) .pic { view-transition-name: none !important; }
     /* the row's own tab: the same colour as the picture, and it slides to the row while the picture opens */
-    .index::before { content: ''; position: absolute; top: 0; left: calc(-1 * var(--s4)); right: 0; height: calc(100% / 8); border-radius: var(--r2) 0 0 var(--r2); background: var(--tint); transform: translateY(calc(var(--at, 0) * 100%)); transition: transform 220ms var(--move), background-color 220ms var(--move); }
+    .index::before { content: ''; position: absolute; top: 0; left: calc(-1 * var(--s4)); right: 0; height: calc(100% / var(--rows)); border-radius: var(--r2) 0 0 var(--r2); background: var(--tint); transform: translateY(calc(var(--at, 0) * 100%)); transition: transform 220ms var(--move), background-color 220ms var(--move); }
     .index[data-instant]::before { transition: none; }
   }
 }

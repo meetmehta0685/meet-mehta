@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { getDocumentProxy } from 'unpdf';
+import { person } from './site';
 
 /* Reads the résumé PDFs while the site is being built, so the résumé page always says what the PDF says and there is
    no second copy to keep up to date. It relies on how the résumés are laid out: a centred top, headings of one bold
@@ -58,7 +59,7 @@ const words = (s: string) => s.toLowerCase().match(/[a-z]+/g) ?? [];
 
 /* A line that ends in a hyphen was either broken inside a word (manage-ment) or at a real hyphen (database-backed).
    It is a real one when both halves are words the résumés use on their own. */
-function join2(into: Bit[], more: Run[], known: Set<string>) {
+function append(into: Bit[], more: Run[], known: Set<string>) {
   for (const [i, r] of more.entries()) {
     const last = into.at(-1);
     let gap = '';
@@ -94,7 +95,7 @@ function parse(file: string, all: Line[], known: Set<string>): Resume {
       continue;
     }
     const s = r.sections.at(-1)!;
-    const bits = (runs: Run[]) => { const b: Bit[] = []; join2(b, runs, known); return b; };
+    const bits = (runs: Run[]) => { const b: Bit[] = []; append(b, runs, known); return b; };
     if (strong && /:$/.test(head.text.trim())) { open = bits(l.left.slice(1)); s.pairs.push({ label: head.text.trim().slice(0, -1), text: open }); }
     else if (strong) { entry = { title: bits(l.left), aside: bits(l.right), sub: [], subAside: [], points: [] }; s.entries.push(entry); open = undefined; }
     else if (head.text.trim().startsWith('•')) {
@@ -102,9 +103,9 @@ function parse(file: string, all: Line[], known: Set<string>): Resume {
       const rest = l.left.map((run, i) => (i ? run : { ...run, text: run.text.replace(/^\s*•\s*/, '') })).filter((run) => run.text);
       open = bits(rest); entry!.points.push(open);
     }
-    else if (open) join2(open, flat(l), known);
+    else if (open) append(open, flat(l), known);
     else if (entry && !entry.sub.length) { entry.sub = bits(l.left); entry.subAside = bits(l.right); }
-    else { join2(s.text, flat(l), known); open = s.text; }
+    else { append(s.text, flat(l), known); open = s.text; }
   }
 
   const source = letters(all.map((l) => plain(flat(l))).join(''));
@@ -114,8 +115,9 @@ function parse(file: string, all: Line[], known: Set<string>): Resume {
 }
 
 let read: Promise<Map<string, Resume>> | undefined;
-export function resumes(files: string[]) {
+export function resumes() {
   return (read ??= (async () => {
+    const files = person.resumes.map((r) => r.pdf);
     const all = await Promise.all(files.map(lines));
     /* halves of broken words do not count as words */
     const known = new Set(all.flat().flatMap((l) => words(plain([...l.left, { text: ' ' }, ...l.right]).replace(/^[a-z]+\b/, '').replace(/[a-z]+-\s*$/i, ''))));

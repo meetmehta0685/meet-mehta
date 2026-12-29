@@ -24,20 +24,20 @@ const poster: State = { secs: 0, running: true, answered: PLAYERS, locked: true,
 
 const script: Script<State> = async (a) => {
   await a.set({ running: true });
-  const clock = (async () => {
+  const clock = async () => {
     for (let secs = 5; secs >= 0; secs--) { await a.wait(1000); a.put({ secs }); }
-  })();
-  await a.wait(600);
-  await a.click('mars');
-  a.mark('locked');
-  await a.set({ locked: true, answered: 4 });
-  await a.wait(1100);
-  a.put({ answered: 5 });
-  await a.wait(1500);
-  a.put({ answered: 6 });
-  await clock;
+  };
+  const answers = async () => {
+    await a.wait(600);
+    await a.click('mars');
+    await a.set({ locked: true, answered: 4 });
+    await a.wait(1100);
+    a.put({ answered: 5 });
+    await a.wait(1500);
+    a.put({ answered: 6 });
+  };
+  await Promise.all([clock(), answers()]);
   await a.wait(300);
-  a.mark('reveal');
   await a.set({ revealed: true });
   await a.wait(2600);
 };
@@ -57,7 +57,7 @@ function Timer({ secs, running, open }: Pick<State, 'secs' | 'running'> & { open
 
 export default function NineOClockQuiz() {
   return (
-    <Demo slug="nine-oclock-quiz" initial={initial} poster={poster} script={script} cursor={{ style: 'touch', at: { wide: { x: 520, y: 420 }, compact: { x: 250, y: 240 } } }}>
+    <Demo slug="nine-oclock-quiz" initial={initial} poster={poster} script={script} cursor={{ touch: true, at: { wide: { x: 520, y: 420 }, compact: { x: 250, y: 240 } } }}>
       {(s, _rect, layout) => {
         const compact = layout === 'compact';
         return (

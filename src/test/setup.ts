@@ -13,6 +13,7 @@ Element.prototype.getAnimations = () => [];
 Element.prototype.scrollIntoView = function () {};
 Element.prototype.checkVisibility = () => true;
 Element.prototype.getClientRects = () => [] as unknown as DOMRectList;
+Object.defineProperty(document, 'fonts', { value: { status: 'loaded' } });
 document.elementFromPoint = () => null;
 document.elementsFromPoint = () => [];
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };

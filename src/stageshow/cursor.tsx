@@ -1,103 +1,67 @@
 import type { ReactNode, Ref } from 'react'
-import { MacCrosshair, MacGrab, MacIbeam, MacOpenHand, MacPointer, MacPointingHand, MacResizeEW, MacResizeNESW, MacResizeNS, MacResizeNWSE, MacWait } from './cursors'
 import type { Point } from './measure'
 import './cursor.css'
 
-// The cursor a stage draws: the glyph for each kind, where its hotspot sits,
-// the five styles, and the ripple a click can send out.
+/** pointer: the arrow. hand: over something to press or slide. ibeam: over text. */
+export type CursorKind = 'pointer' | 'hand' | 'ibeam'
 
-/** pointer: the arrow. hand: the pointing hand, for links and buttons. open: the
- * open hand over something draggable. grab: the closed hand while it's held.
- * resize-ns, resize-ew: over an edge that drags. resize-nwse, resize-nesw:
- * over a corner (top-left or bottom-right, and top-right or bottom-left). */
-export type CursorKind = 'pointer' | 'ibeam' | 'crosshair' | 'hand' | 'open' | 'grab' | 'wait' | 'resize-ns' | 'resize-ew' | 'resize-nwse' | 'resize-nesw'
-/**
- * real: the macOS pointer. large: the same, 1.5x, for sites whose demos run
- * small. circle: the iPad's glass pointer, always showing. touch: a finger on
- * a phone, shown only where it touches (a soft dot that lands on press,
- * stays while a drag is held, and fades), invisible between taps. arrow: a
- * solid, rounded arrowhead, as illustrated product demos draw the pointer; it
- * stays an arrow over links and while dragging, and turns to an I-beam only
- * over text.
- */
-export type CursorStyle = 'real' | 'large' | 'circle' | 'touch' | 'arrow'
-
-const GLYPHS: Record<CursorKind, () => ReactNode> = {
-  pointer: MacPointer,
-  ibeam: MacIbeam,
-  crosshair: MacCrosshair,
-  hand: MacPointingHand,
-  open: MacOpenHand,
-  grab: MacGrab,
-  wait: MacWait,
-  'resize-ns': MacResizeNS,
-  'resize-ew': MacResizeEW,
-  'resize-nwse': MacResizeNWSE,
-  'resize-nesw': MacResizeNESW,
+// The macOS cursors. `hot` is where each one's hotspot sits inside its box, so the point is the click
+const GLYPHS: Record<CursorKind, { hot: Point; art: ReactNode }> = {
+  pointer: {
+    hot: { x: 7.5, y: 5.25 },
+    art: (
+      <svg height="24" width="24" viewBox="0 0 32 32" fill="none">
+        <g transform="translate(10 7)">
+          <path d="m6.148 18.473 1.863-1.003 1.615-.839-2.568-4.816h4.332l-11.379-11.408v16.015l3.316-3.221z" fill="#fff" />
+          <path d="m6.431 17 1.765-.941-2.775-5.202h3.604l-8.025-8.043v11.188l2.53-2.442z" fill="#000" />
+        </g>
+      </svg>
+    ),
+  },
+  ibeam: {
+    hot: { x: 5, y: 8 },
+    art: (
+      <svg width="10" height="16" viewBox="0 0 10 16" fill="none" overflow="visible" strokeLinecap="round">
+        {/* A thin edge in the opposite tone, as macOS draws it, so it reads on any surface */}
+        <path d="M3 1H7M3 15H7M5 1V15" stroke="#fff" strokeWidth="2.6" />
+        <path d="M3 1H7M3 15H7M5 1V15" stroke="#000" strokeWidth="1" />
+      </svg>
+    ),
+  },
+  hand: {
+    hot: { x: 9.75, y: 3.25 },
+    art: (
+      <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+        <path
+          d="M10.6 6a1.7 1.7 0 0 1 3.4 0v6.6a1.3 1.3 0 0 1 2.6 0v.7a1.3 1.3 0 0 1 2.6 0v.7a1.3 1.3 0 0 1 2.6 0V19c0 3.1-2 5.6-5 5.6h-2.6c-2 0-3.3-.9-4.4-2.4l-3.1-4.1c-.6-.9-.4-2 .5-2.5.8-.4 1.7-.2 2.3.5l1.1 1.4V6Z"
+          fill="#fff"
+          stroke="#000"
+          strokeWidth="1.1"
+          strokeLinejoin="round"
+        />
+        <path d="M14 12.6v3.6M16.6 13.3v3M19.2 14v2.6" stroke="#000" strokeWidth="1" strokeLinecap="round" />
+      </svg>
+    ),
+  },
 }
 
-// Where each glyph's hotspot sits inside its box, so the point is the click.
-const HOTSPOT: Record<CursorKind, Point> = {
-  pointer: { x: 7.5, y: 5.25 },
-  ibeam: { x: 5, y: 8 },
-  crosshair: { x: 8.5, y: 8.5 },
-  hand: { x: 9.75, y: 3.25 },
-  open: { x: 11.7, y: 10.4 },
-  grab: { x: 12, y: 12 },
-  wait: { x: 8, y: 8 },
-  'resize-ns': { x: 10.5, y: 10.5 },
-  'resize-ew': { x: 10.5, y: 10.5 },
-  'resize-nwse': { x: 10.5, y: 10.5 },
-  'resize-nesw': { x: 10.5, y: 10.5 },
-}
-
-// The arrow style's pointer: one solid, rounded arrowhead, tip at the hotspot
-const ARROW_HOTSPOT: Point = { x: 4, y: 3 }
-function SolidArrow() {
+/** The cursor element. The stage moves it (a transform on cursorRef) and marks it pressed or idle.
+ * With `touch` it is a finger: a soft dot, there only while it presses. */
+export function Cursor({ cursorRef, touch, kind }: { cursorRef: Ref<HTMLDivElement>; touch?: boolean; kind: CursorKind }) {
   return (
-    <svg width="22" height="22" viewBox="0 0 22 22" className="ss-cursor__arrow" aria-hidden>
-      <path d="M4 3 18.5 9.6 11.8 11.8 9.6 18.5Z" />
-    </svg>
-  )
-}
-
-/** The cursor element. The stage moves it (a transform on cursorRef) and marks it pressed or idle. */
-export function Cursor({ cursorRef, style = 'real', kind }: { cursorRef: Ref<HTMLDivElement>; style?: CursorStyle; kind: CursorKind }) {
-  return (
-    <div ref={cursorRef} className="ss-cursor" data-style={style} data-kind={kind} aria-hidden>
-      {style === 'touch' && <span className="ss-cursor__streak" />}
+    <div ref={cursorRef} className="ss-cursor" aria-hidden>
       <div className="ss-cursor__press">
-        {(style === 'circle' || style === 'touch') && <span className="ss-cursor__dot" />}
-        {style !== 'circle' && style !== 'touch' && (Object.keys(GLYPHS) as CursorKind[]).map((k) => {
-          const arrow = style === 'arrow'
-          // The arrow style has two glyphs: the arrow, and the I-beam over text
-          if (arrow && k !== 'pointer' && k !== 'ibeam') return null
-          const Glyph = arrow && k === 'pointer' ? SolidArrow : GLYPHS[k]
-          const hot = arrow && k === 'pointer' ? ARROW_HOTSPOT : HOTSPOT[k]
-          const shown = arrow && kind !== 'ibeam' ? 'pointer' : kind
-          return (
-            <div
-              key={k}
-              className="ss-cursor__glyph"
-              data-glyph={k}
-              data-active={k === shown}
-              style={{ marginLeft: -hot.x, marginTop: -hot.y, transformOrigin: `${hot.x}px ${hot.y}px` }}
-            >
-              <Glyph />
-            </div>
-          )
-        })}
+        {touch
+          ? <span className="ss-cursor__dot" />
+          : (Object.keys(GLYPHS) as CursorKind[]).map((k) => {
+              const { hot, art } = GLYPHS[k]
+              return (
+                <div key={k} className="ss-cursor__glyph" data-active={k === kind || undefined} style={{ marginLeft: -hot.x, marginTop: -hot.y, transformOrigin: `${hot.x}px ${hot.y}px` }}>
+                  {art}
+                </div>
+              )
+            })}
       </div>
     </div>
   )
-}
-
-/** A ring that spreads from the click point and fades, drawn under the cursor. */
-export function ripple(root: HTMLElement, at: Point) {
-  const r = document.createElement('span')
-  r.className = 'ss-ripple'
-  r.style.left = `${at.x}px`
-  r.style.top = `${at.y}px`
-  root.appendChild(r)
-  r.addEventListener('animationend', () => r.remove())
 }

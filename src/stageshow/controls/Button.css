@@ -1,5 +1,3 @@
-/* Button */
-
 @layer stageshow {
   .ss-button {
     /* A box with text keeps a layer of its own, so a press or a row moving
@@ -18,7 +16,6 @@
     justify-content: center;
     --ss-button-gap: 6px;
     gap: var(--ss-button-gap);
-    box-sizing: border-box;
     min-height: var(--ss-button-height);
     padding: 0 var(--ss-button-pad);
     border-radius: var(--ss-radius-sm);
@@ -36,15 +33,6 @@
       background-color 160ms ease,
       color 160ms ease,
       padding 220ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .ss-button[data-size="small"] {
-    --ss-button-height: 24px;
-    --ss-button-pad: 8px;
-    --ss-button-pad-icon: 6px;
-    --ss-button-icon: 12px;
-    --ss-button-gap: 5px;
-    font-size: 12px;
   }
 
   .ss-button[data-size="large"] {
@@ -84,27 +72,6 @@
     place-items: center;
     width: var(--ss-button-icon);
     height: var(--ss-button-icon);
-  }
-
-  /* The leading slot opens and closes its own width, taking the gap with it,
-     and the icon fades and grows in as it opens */
-  .ss-button__lead {
-    margin-right: calc(-1 * var(--ss-button-gap, 6px));
-    width: 0;
-    opacity: 0;
-    scale: 0.6;
-    transition:
-      width 220ms cubic-bezier(0.22, 1, 0.36, 1),
-      margin 220ms cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 160ms ease,
-      scale 220ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .ss-button__lead[data-open] {
-    margin-right: 0;
-    width: var(--ss-button-icon);
-    opacity: 1;
-    scale: 1;
   }
 
   .ss-button__icon > svg {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 
 const STAGE = '(min-width: 960px) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse))';
 const INTENT_MS = 120, SWAP_MS = 220;
@@ -17,7 +17,7 @@ type Layer = { pic: HTMLElement; moves: Animation[] };
    A picture opens over the ones already there, which stay until it covers them, so there is always something to see.
    Going back to one that is still underneath closes what is on top from wherever it had got to. From the keyboard it
    changes at once. */
-export function Index({ children }: { children: ReactNode }) {
+export function Index({ slugs, children }: { slugs: string[]; children: ReactNode }) {
   const ref = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
@@ -86,7 +86,7 @@ export function Index({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <ul className="index" ref={ref} data-tile="clipsync" suppressHydrationWarning>{children}</ul>
+      <ul className="index" ref={ref} data-tile={slugs[0]} style={{ '--rows': slugs.length } as CSSProperties} suppressHydrationWarning>{children}</ul>
       <script dangerouslySetInnerHTML={{ __html: RETURN }} />
     </>
   );
