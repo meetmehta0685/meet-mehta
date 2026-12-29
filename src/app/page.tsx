@@ -21,7 +21,6 @@ export default function Home() {
               {person.resumes.map((r) => <Button key={r.href} data-variant="outline" render={<a href={r.href} />}>{r.name}</Button>)}
             </div>
           </div>
-          <img className="portrait" src={person.photo.src} srcSet={person.photo.srcSet} sizes="(max-width: 760px) calc(50vw - 24px), (max-width: 1128px) calc(33vw - 32px), 344px" width={person.photo.width} height={person.photo.height} alt="Meet, smiling, in a denim jacket" fetchPriority="high" />
         </section>
 
         <section className="wrap part" id="projects" aria-labelledby="projects-h">

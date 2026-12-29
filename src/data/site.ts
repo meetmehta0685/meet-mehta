@@ -12,8 +12,6 @@ export const person = {
     { name: 'Full-stack résumé', short: 'Full-stack', href: '/resume/', pdf: 'Meet_Mehta_FullStack.pdf' },
     { name: 'SDE résumé', short: 'SDE', href: '/resume/sde/', pdf: 'Meet_Mehta_SDE.pdf' },
   ],
-  /* The opening portrait: a cut-out with a transparent background, in public/. */
-  photo: { src: '/meet.webp', srcSet: '/meet-360.webp 360w, /meet-520.webp 520w, /meet.webp 766w', width: 766, height: 782 },
 };
 
 export type Project = {
