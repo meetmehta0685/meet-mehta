@@ -4,12 +4,9 @@ import { Versions } from '@/components/Versions';
 import { resumes, type Bit, type Resume as Words } from '@/data/resume';
 import { person } from '@/data/site';
 
-/* people read a name or a domain, not an address */
-const short = (s: string) => s.replace(/^https?:\/\/(www\.)?linkedin\.com\/.*/, 'LinkedIn').replace(/^https?:\/\/(www\.)?github\.com\/[^/]+\/?$/, 'GitHub').replace(/^https?:\/\//, '').replace(/\/$/, '');
-
 /* a link's underline stops at its last letter */
 function Text({ bits }: { bits: Bit[] }) {
-  return bits.map((b, i) => (b.href ? <span key={i}><a className="link" href={b.href}>{short(b.text.trim())}</a>{/\s$/.test(b.text) && ' '}</span> : b.text));
+  return bits.map((b, i) => (b.href ? <span key={i}><a className="link" href={b.href}>{b.text.trim()}</a>{/\s$/.test(b.text) && ' '}</span> : b.text));
 }
 
 /* `a | b | c` on paper is a list */
@@ -23,9 +20,10 @@ function Sheet({ r }: { r: Words }) {
   return (
     <>
       <section className="row grid">
-        <h2>Contact</h2>
+        <h2>{r.name}</h2>
         <div>
-          <ul className="resume__list">{r.contact.filter((c) => !c.href?.includes('meet-mehta.vercel.app')).map((c) => <li key={c.text}><Text bits={[c]} /></li>)}</ul>
+          <ul className="resume__list">{r.headline.map((h) => <li key={h}>{h}</li>)}</ul>
+          <ul className="resume__list resume__contact">{r.contact.map((c) => <li key={c.text}><Text bits={[c]} /></li>)}</ul>
         </div>
       </section>
 

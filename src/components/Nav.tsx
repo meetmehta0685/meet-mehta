@@ -20,8 +20,7 @@ export function Nav({ home, resume }: { home: boolean; resume: boolean }) {
     let timer: ReturnType<typeof setTimeout> | undefined, soon: ReturnType<typeof setTimeout> | undefined;
     /* one move of the page is reported in several calls, so wait for all of them */
     const read = () => { clearTimeout(soon); soon = setTimeout(tell, 60); };
-    /* at the top everything is still ahead, so nothing is marked */
-    const tell = () => { if (!going.current) setNow(inView.has('end') ? 'contact' : inView.has('name') ? '' : LINKS.find(([id]) => inView.has(id))?.[0] ?? ''); };
+    const tell = () => { if (!going.current) setNow(inView.has('end') ? 'contact' : LINKS.find(([id]) => inView.has(id))?.[0] ?? ''); };
     const watch = (rootMargin: string, each: (e: IntersectionObserverEntry) => void, els: (Element | null)[]) => {
       const io = new IntersectionObserver((all) => all.forEach(each), { rootMargin });
       for (const el of els) if (el) io.observe(el);
@@ -31,7 +30,7 @@ export function Nav({ home, resume }: { home: boolean; resume: boolean }) {
     const watching = [
       watch('-40% 0px -60% 0px', (e) => keep(e.target.id, e.isIntersecting), LINKS.map(([id]) => document.getElementById(id))),
       watch('0px', (e) => keep('end', e.isIntersecting), [document.querySelector('.close__end')]),
-      watch('-64px 0px 0px 0px', (e) => { keep('name', e.isIntersecting); setPast(!e.isIntersecting && e.boundingClientRect.top < innerHeight / 2); }, [document.querySelector('.name')]),
+      watch('-64px 0px 0px 0px', (e) => setPast(!e.isIntersecting && e.boundingClientRect.top < innerHeight / 2), [document.querySelector('.name')]),
     ];
     /* a press sends the line straight to that part. The parts passed on the way there do not count, until the page
        rests or the visitor scrolls. The waits are long because a busy computer scrolls in fits and starts */

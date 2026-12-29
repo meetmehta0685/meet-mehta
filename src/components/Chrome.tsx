@@ -1,4 +1,4 @@
-import { IconBrandGithub, IconBrandLinkedin, IconFileText } from '@tabler/icons-react';
+import { IconBrandGithub, IconBrandLinkedin } from '@tabler/icons-react';
 import { CopyEmail } from '@/components/CopyEmail';
 import { Flush } from '@/components/Flush';
 import { Grid } from '@/components/Grid';
@@ -29,7 +29,7 @@ export function Footer() {
           <ul className="close__links">
             <li><a className="link" href={person.github}><IconBrandGithub className="icon" stroke={1.75} aria-hidden="true" />GitHub</a></li>
             <li><a className="link" href={person.linkedin}><IconBrandLinkedin className="icon" stroke={1.75} aria-hidden="true" />LinkedIn</a></li>
-            <li><a className="link" href={person.resumes[0]!.href}><IconFileText className="icon" stroke={1.75} aria-hidden="true" />Résumé</a></li>
+            {person.resumes.map((r) => <li key={r.href}><a className="link" href={r.href}>{r.name}</a></li>)}
           </ul>
         </CopyEmail>
         <span className="close__end" aria-hidden="true" />
