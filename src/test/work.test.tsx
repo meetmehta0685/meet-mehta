@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { existsSync } from 'node:fs';
-import { afterEach, expect, onTestFinished, test, vi } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { metadata } from '@/app/layout';
 import NotFound from '@/app/not-found';
 import Home from '@/app/page';
@@ -58,30 +58,57 @@ test('a finger never changes the picture', async () => {
   expect(shown()).toEqual(['ClipSync']);
 });
 
-test('a picture opens over the last one, and going back closes it again', () => {
+test('staying on a project plays its demo once, and moving on stops it', async () => {
   vi.useFakeTimers();
   media((q) => q.includes('min-width: 960px'));
-  const made: { rate: number; onfinish?: () => void }[] = [];
-  /* jsdom has no animate */
-  onTestFinished(() => { Reflect.deleteProperty(Element.prototype, 'animate'); });
-  Element.prototype.animate = function () {
-    const a = { rate: 1, get playbackRate() { return this.rate; }, updatePlaybackRate(r: number) { this.rate = r; }, play() {}, cancel() {} };
-    made.push(a);
-    return a as unknown as Animation;
-  };
+  const seen: ((e: { isIntersecting: boolean }[]) => void)[] = [];
+  vi.stubGlobal('IntersectionObserver', class { constructor(f: (typeof seen)[number]) { seen.push(f); } observe() {} disconnect() {} });
   render(<Home />);
-  const visible = () => [...document.querySelectorAll<HTMLElement>('.index .pic[data-layer]')].map((p) => p.dataset.tile);
+  const demo = () => document.querySelector<HTMLElement>('.show__live .stage__live')?.parentElement!.dataset.tile;
+  const stay = async (ms: number) => { act(() => seen.at(-1)!([{ isIntersecting: true }])); await act(async () => { await vi.advanceTimersByTimeAsync(ms); }); vi.useRealTimers(); await act(async () => { await new Promise((ok) => setTimeout(ok, 300)); }); vi.useFakeTimers(); };
+  expect(demo()).toBeUndefined();
+  await stay(610);
+  expect(demo()).toBe('clipsync');
+  expect(screen.getByRole('button', { name: 'Stop' })).toBeTruthy();
   point('PrepRoom'); act(() => { vi.advanceTimersByTime(130); });
-  expect(visible()).toEqual(['clipsync', 'preproom']);
+  expect([shown(), demo()]).toEqual([['PrepRoom'], undefined]);
+  expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy();
+  expect(screen.getByText('The next question quotes the last answer.')).toBeTruthy();
+  const before = seen.length;
   point('ClipSync');
-  expect(made[0]!.rate).toBe(-1);
-  expect(visible()).toEqual(['clipsync', 'preproom']);
-  made[0]!.onfinish!();
-  expect(visible()).toEqual(['clipsync']);
-  point('AurumQMS'); point('ResQRoute');
-  expect(visible()).toEqual(['clipsync', 'resqroute', 'aurum-qms']);
-  made.at(-2)!.onfinish!();
-  expect(visible()).toEqual(['resqroute']);
+  expect(shown()).toEqual(['ClipSync']);
+  expect(seen.length).toBe(before);
+});
+
+test('nothing on the home page plays by itself without motion', async () => {
+  vi.useFakeTimers();
+  media(() => true);
+  render(<Home />);
+  await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+  expect(document.querySelector('.stage__live')).toBeNull();
+});
+
+test('the up and down arrows walk the projects and stop at both ends', async () => {
+  const user = userEvent.setup();
+  render(<Home />);
+  const links = projects.map((p) => document.querySelector<HTMLElement>(`.index a[href="/work/${p.slug}/"]`)!);
+  links[0]!.focus();
+  await user.keyboard('{ArrowUp}');
+  expect(document.activeElement).toBe(links[0]);
+  await user.keyboard('{ArrowDown}{ArrowDown}');
+  expect(document.activeElement).toBe(links[2]);
+  links.at(-1)!.focus();
+  await user.keyboard('{ArrowDown}');
+  expect(document.activeElement).toBe(links.at(-1));
+});
+
+test('every circle is inside the part of the screenshot a phone shows, and has a note', () => {
+  for (const { slug, shot } of projects) {
+    if (!shot) continue;
+    const { note, marks, close: c } = shot;
+    expect(note && marks?.length && c, slug).toBeTruthy();
+    for (const { x, y, w = 70, h = 26 } of marks!) expect([x - w / 2 >= c!.x, x + w / 2 <= c!.x + c!.w, y - h / 2 >= c!.y, y + h / 2 <= c!.y + c!.h], slug).toEqual([true, true, true, true]);
+  }
 });
 
 test('the internship date is one value', () => {

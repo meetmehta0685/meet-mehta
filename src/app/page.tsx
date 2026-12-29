@@ -1,10 +1,13 @@
-import { IconBrandGithub } from '@tabler/icons-react';
+import { IconBrandGithub, IconBrandLinkedin } from '@tabler/icons-react';
 import { Button } from '@ui-sdk/react/button';
-import { Footer, Header } from '@/components/Chrome';
+import { Footer, Header, mailto } from '@/components/Chrome';
 import { Flush } from '@/components/Flush';
 import { Index } from '@/components/Index';
 import { internship, person, projects, skills } from '@/data/site';
 import { Picture } from '@/demos/Picture';
+
+/* On a phone the first projects get a large picture and the rest a small one (.index in globals.css). */
+const LARGE = 3;
 
 export default function Home() {
   return (
@@ -12,34 +15,36 @@ export default function Home() {
       <Header home />
       <main id="main">
         <section className="wrap grid opening">
-          <h1 className="name">{person.name}</h1>
+          <h1 className="name"><Flush>{person.name}</Flush></h1>
           <div className="opening__text">
             <p><strong>Final-year computer science student and full-stack developer.</strong> <span className="nb">I build</span> web apps in Next.js and backend systems in Go.</p>
             <p><strong>Looking for a 6-month internship from <span className="nb">{internship.from}</span>,</strong> and a <span className="nb">full-time</span> role after I graduate in {internship.graduates}.</p>
-            <div className="actions">
-              <Button render={<a href="#projects" />}>See my projects</Button>
-              {person.resumes.map((r) => <Button key={r.href} data-variant="outline" render={<a href={r.href} />}>{r.name}</Button>)}
-            </div>
+          </div>
+          <div className="actions">
+            <Button render={<a href={person.resumes[0]!.href} />}>Résumé</Button>
+            <Button data-variant="outline" render={<a href={mailto} />}>Email me</Button>
+            <Button data-variant="outline" aria-label="GitHub" render={<a href={person.github} />}><IconBrandGithub className="icon" stroke={1.75} aria-hidden="true" /></Button>
+            <Button data-variant="outline" aria-label="LinkedIn" render={<a href={person.linkedin} />}><IconBrandLinkedin className="icon" stroke={1.75} aria-hidden="true" /></Button>
           </div>
         </section>
 
-        <section className="wrap part" id="projects" aria-labelledby="projects-h">
-          <div className="part__top">
-            <h2 id="projects-h"><Flush>Projects</Flush></h2>
-            <p>Eight projects, all built by me. The code for each is on GitHub.</p>
-          </div>
-          <Index slugs={projects.map((p) => p.slug)}>
+        <section className="wrap" id="projects" aria-labelledby="projects-h">
+          <h2 className="sr" id="projects-h">Projects</h2>
+          <Index
+            projects={projects.map(({ slug, picture }) => ({ slug, picture }))}
+            more={<p className="more">All eight are my own work. <a className="link" href={person.github}>More on GitHub</a></p>}
+          >
             {projects.map((p, i) => (
               <li key={p.slug} data-tile={p.slug} data-on={i ? undefined : ''} suppressHydrationWarning>
                 <a href={`/work/${p.slug}/`}>
-                  <Picture slug={p.slug} at="home" named lazy />
+                  <Picture slug={p.slug} at="home" named lazy={i > 0} thumb={i >= LARGE} />
                   <h3>{p.name}</h3>
                   <span className="index__line">{p.line}</span>
+                  <span className="index__tech">{p.stack[0]}</span>
                 </a>
               </li>
             ))}
           </Index>
-          <p className="more"><a className="link" href={person.github}><IconBrandGithub className="icon" stroke={1.75} aria-hidden="true" />More on GitHub</a></p>
         </section>
 
         <div className="part" id="experience">

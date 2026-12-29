@@ -1,51 +1,31 @@
 'use client';
 
-import { IconPlayerPlay, IconPlayerStop } from '@tabler/icons-react';
-import { Button } from '@ui-sdk/react/button';
-import { useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
-import { demos } from '@/demos/demos';
-import { Ended } from '@/demos/ended';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { Live, PlayButton } from '@/components/Live';
+import { useDemo } from '@/components/useDemo';
 import { Picture } from '@/demos/Picture';
 
 /* The project's screen. The still is there from the start, and the demo plays over it once and ends on the same picture. */
 export function Stage({ slug, label, text }: { slug: string; label: string; text: string }) {
   const el = useRef<HTMLElement>(null);
-  const [run, setRun] = useState<{ Demo: ComponentType; n: number } | null>(null);
-  const [playing, setPlaying] = useState(false);
-  const latest = useRef(0);
-
-  const play = useCallback(async () => {
-    const n = ++latest.current;
-    setPlaying(true);
-    try {
-      const { default: Demo } = await demos[slug]!();
-      if (latest.current === n) setRun({ Demo, n });
-    } catch {
-      if (latest.current === n) setPlaying(false);
-    }
-  }, [slug]);
-  const stop = () => { latest.current++; setPlaying(false); setRun(null); };
-  const ended = useCallback(() => setPlaying(false), []);
+  const { run, playing, play, stop, ended } = useDemo(slug);
 
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const seen = new IntersectionObserver(([e]) => { if (e!.isIntersecting) { seen.disconnect(); void play(); } }, { threshold: .6 });
     seen.observe(el.current!);
-    return () => { seen.disconnect(); latest.current++; };
+    return () => seen.disconnect();
   }, [play]);
 
   return (
     <figure className="stage" aria-label={label} ref={el}>
       <div className="stage__view" data-tile={slug}>
         <Picture slug={slug} at="page" named />
-        {run && <div className="stage__live" key={run.n} aria-hidden="true" inert><Ended.Provider value={ended}><run.Demo /></Ended.Provider></div>}
+        <Live run={run} ended={ended} />
       </div>
       <figcaption>
         <p>{text}</p>
-        <Button className="play" data-variant="outline" onClick={playing ? stop : play}>
-          {playing ? <IconPlayerStop className="icon" stroke={1.75} aria-hidden="true" /> : <IconPlayerPlay className="icon" stroke={1.75} aria-hidden="true" />}
-          {playing ? 'Stop' : 'Play'}
-        </Button>
+        <PlayButton playing={playing} play={play} stop={stop} />
       </figcaption>
     </figure>
   );

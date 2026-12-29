@@ -29,9 +29,9 @@ export function CopyEmail({ href, children }: { href: string; children?: ReactNo
       <a className="mail__link" href={href}><span className="mail__text" ref={address} data-text={person.email}>{person.email}</span></a>
       <div className="mail__row grid">
         <div>
-          <Button className="copy" data-variant="outline" data-done={done ? '' : undefined} onClick={copy}>
-            <span aria-hidden={done}><IconCopy className="icon" stroke={1.75} aria-hidden="true" />Copy email</span>
-            <span aria-hidden={!done}><IconCheck className="icon" stroke={1.75} aria-hidden="true" />Copied</span>
+          <Button className="copy" data-variant="outline" onClick={copy}>
+            <span className="swap" data-on={done || undefined}><IconCopy className="icon" stroke={1.75} aria-hidden="true" /><IconCheck className="icon" stroke={1.75} aria-hidden="true" /></span>
+            <span className="words" data-done={done || undefined}><span aria-hidden={done}>Copy email</span><span aria-hidden={!done}>Copied</span></span>
           </Button>
           <p className="mail__note" role="status">
             {done && <span className="sr">Email copied</span>}

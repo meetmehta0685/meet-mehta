@@ -1,93 +1,109 @@
 'use client';
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Live, PlayButton } from '@/components/Live';
+import { useDemo } from '@/components/useDemo';
 
 const STAGE = '(min-width: 960px) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse))';
-const INTENT_MS = 120, SWAP_MS = 220;
+const INTENT_MS = 120, DWELL_MS = 600, AIM_MS = 160, TRAIL_MS = 100;
 
 /* Coming back from a project, its picture is the one on show, so the browser can carry it home. Runs before the first
    paint. The referrer alone is not enough: after Back it is still the page before this one. */
 const RETURN = `(()=>{const n=window.navigation?.activation,s=((n?.from?.url||document.referrer).match(/\\/work\\/([\\w-]+)/)||[])[1],l=document.querySelector('.index'),i=[...l.children].findIndex(e=>e.dataset.tile===s);if(i<1)return;l.firstElementChild.removeAttribute('data-on');l.children[i].setAttribute('data-on','');l.dataset.tile=s;l.style.setProperty('--at',i)})()`;
 
-type Layer = { pic: HTMLElement; moves: Animation[] };
+type Shown = { slug: string; picture: string };
 
-/* The projects. Every picture sits in its own link and arrives with the page. With a mouse they share one place
-   beside the list, and the one pointed at or focused is uncovered over the last. Anywhere else each is shown in its row.
-
-   A picture opens over the ones already there, which stay until it covers them, so there is always something to see.
-   Going back to one that is still underneath closes what is on top from wherever it had got to. From the keyboard it
-   changes at once. */
-export function Index({ slugs, children }: { slugs: string[]; children: ReactNode }) {
+/* The projects. Every picture sits in its own link and arrives with the page. With a mouse they share one place beside the
+   list: the one pointed at or focused fades in over the last (globals.css), and if the visitor stays, its demo plays there
+   once. Anywhere else each picture is shown in its own row. */
+export function Index({ projects, more, children }: { projects: Shown[]; more: ReactNode; children: ReactNode }) {
   const ref = useRef<HTMLUListElement>(null);
+  const played = useRef(new Set<string>());
+  const [at, setAt] = useState(0);
+  const { slug, picture } = projects[at]!;
+  const { run, playing, play, stop, ended } = useDemo(slug);
 
   useEffect(() => {
-    const list = ref.current!, rows = [...list.children] as HTMLElement[];
-    const stage = matchMedia(STAGE), still = matchMedia('(prefers-reduced-motion: reduce)');
-    const picture = (row: HTMLElement) => row.querySelector<HTMLElement>('.pic')!;
+    const list = ref.current!, rows = [...list.children] as HTMLElement[], stage = matchMedia(STAGE);
     let now = Math.max(0, rows.findIndex((r) => r.hasAttribute('data-on')));
-    let layers: Layer[] = [{ pic: picture(rows[now]!), moves: [] }];
     let timer: ReturnType<typeof setTimeout> | undefined, warm = false;
-
-    const drop = (l: Layer) => { for (const m of l.moves) m.cancel(); l.pic.removeAttribute('data-layer'); l.pic.style.zIndex = ''; };
-    const settle = () => layers.forEach((l, i) => { l.pic.setAttribute('data-layer', ''); l.pic.style.zIndex = `${i + 1}`; });
+    setAt(now);
 
     const show = (next: number, instant = false) => {
       clearTimeout(timer);
       if (next === now) return;
-      const down = next > now, row = rows[next]!, pic = picture(row);
       rows[now]!.removeAttribute('data-on');
-      row.setAttribute('data-on', '');
-      list.dataset.tile = row.dataset.tile;
+      rows[next]!.setAttribute('data-on', '');
+      list.toggleAttribute('data-instant', instant);
+      list.dataset.tile = rows[next]!.dataset.tile;
       list.style.setProperty('--at', `${next}`);
       now = next;
-      list.toggleAttribute('data-instant', instant);
-      if (instant || !stage.matches || still.matches) { layers.forEach(drop); layers = [{ pic, moves: [] }]; return; }
-
-      const under = layers.findIndex((l) => l.pic === pic);
-      if (under >= 0) {
-        layers.forEach((l, i) => { for (const m of l.moves) m.updatePlaybackRate(i > under ? -1 : 1), m.play(); });
-        return;
-      }
-      const timing = { duration: SWAP_MS, easing: 'cubic-bezier(.32, .72, 0, 1)', fill: 'both' } as const;
-      const moves = [
-        pic.animate({ clipPath: [down ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)', 'inset(0 0 0 0)'] }, timing),
-        pic.firstElementChild!.animate({ transform: [`translateY(${down ? 7 : -7}%)`, 'none'] }, timing),
-      ];
-      const layer: Layer = { pic, moves };
-      layers.push(layer);
-      settle();
-      moves[0]!.onfinish = () => {
-        const at = layers.indexOf(layer);
-        if (at < 0) return;
-        if (moves[0]!.playbackRate < 0) { layers.splice(at, 1); drop(layer); } else {
-          layers.splice(0, at).forEach(drop);
-          for (const m of moves) m.cancel();
-          layer.moves = [];
-        }
-        settle();
-      };
+      setAt(next);
     };
 
     const rowOf = (e: Event) => rows.findIndex((r) => r.contains(e.target as Node));
+    /* On the way to the picture the mouse crosses other rows. While it is heading for the picture, those rows wait. */
+    let trail: { x: number; y: number; t: number }[] = [], waiting = -1;
+    const aiming = (e: PointerEvent) => {
+      const from = trail[0];
+      if (!from || !stage.matches) return false;
+      const box = list.getBoundingClientRect(), dx = e.clientX - from.x, far = box.right - from.x;
+      if (dx < 3 || far <= 0) return false;
+      const y = from.y + ((e.clientY - from.y) * far) / dx;
+      return y > box.top && y < box.bottom;
+    };
+    const wait = (next: number) => { waiting = next; clearTimeout(timer); timer = setTimeout(() => { waiting = -1; show(next); }, AIM_MS); };
+    const move = (e: PointerEvent) => {
+      if (waiting >= 0 && aiming(e)) wait(waiting);
+      trail = [...trail.filter((p) => e.timeStamp - p.t < TRAIL_MS), { x: e.clientX, y: e.clientY, t: e.timeStamp }];
+    };
     const over = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
-      const at = rowOf(e);
+      const next = rowOf(e);
       clearTimeout(timer);
-      if (at < 0) return;
-      if (warm) show(at); else timer = setTimeout(() => { warm = true; show(at); }, INTENT_MS);
+      waiting = -1;
+      if (next < 0) return;
+      if (warm && next !== now && aiming(e)) wait(next); else if (warm) show(next); else timer = setTimeout(() => { warm = true; show(next); }, INTENT_MS);
     };
-    const leave = () => { clearTimeout(timer); warm = false; };
+    const leave = () => { clearTimeout(timer); warm = false; waiting = -1; trail = []; };
     const focus = (e: FocusEvent) => { if ((e.target as HTMLElement).matches(':focus-visible')) show(rowOf(e), true); };
-    list.addEventListener('pointerover', over);
-    list.addEventListener('pointerleave', leave);
-    list.addEventListener('focusin', focus);
-    return () => { leave(); list.removeEventListener('pointerover', over); list.removeEventListener('pointerleave', leave); list.removeEventListener('focusin', focus); layers.forEach(drop); };
+    const key = (e: KeyboardEvent) => {
+      const by = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0, to = by && rows[rowOf(e) + by];
+      if (!to || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      to.querySelector('a')!.focus();
+    };
+    const off = new AbortController(), on = { signal: off.signal };
+    list.addEventListener('pointerover', over, on);
+    list.addEventListener('pointermove', move, on);
+    list.addEventListener('pointerleave', leave, on);
+    list.addEventListener('focusin', focus, on);
+    list.addEventListener('keydown', key, on);
+    return () => { leave(); off.abort(); };
   }, []);
 
+  /* each demo starts by itself once. After that, Play is there for anyone who wants it again */
+  useEffect(() => {
+    if (played.current.has(slug) || !matchMedia(STAGE).matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const seen = new IntersectionObserver(([e]) => {
+      clearTimeout(timer);
+      if (e!.isIntersecting) timer = setTimeout(() => { seen.disconnect(); played.current.add(slug); void play(); }, DWELL_MS);
+    }, { threshold: .6 });
+    seen.observe(ref.current!);
+    return () => { clearTimeout(timer); seen.disconnect(); };
+  }, [slug, play]);
+
   return (
-    <>
-      <ul className="index" ref={ref} data-tile={slugs[0]} style={{ '--rows': slugs.length } as CSSProperties} suppressHydrationWarning>{children}</ul>
+    <div className="show">
+      <ul className="index" ref={ref} data-tile={projects[0]!.slug} style={{ '--rows': projects.length } as CSSProperties} suppressHydrationWarning>{children}</ul>
       <script dangerouslySetInnerHTML={{ __html: RETURN }} />
-    </>
+      <div className="show__live" data-tile={slug}><Live run={run} ended={ended} /></div>
+      <div className="show__foot">
+        {more}
+        <p className="show__say">{picture}</p>
+        <PlayButton playing={playing} play={play} stop={stop} />
+      </div>
+    </div>
   );
 }
